@@ -1,0 +1,2 @@
+﻿"teacher_id","full_name","email","contact_number","department","status","created_at","employee_id","specialization"
+"{1D2DBAA6-B0EC-45D7-B5B0-5DDF43A3E25B}","Prof. teacher_7703","teacher_7703@dfcamclp.edu.ph","","Computer Studies","Active","2026-11-23T10:54:24Z","",""

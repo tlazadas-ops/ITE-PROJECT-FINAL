@@ -1,0 +1,9 @@
+C:\Users\unknown\Downloads\ITE FINAL PROJ\ITE PROJECT FINAL\ITE PROJECT FINAL\x64\Release\data\students.txt
+C:\Users\unknown\Downloads\ITE FINAL PROJ\ITE PROJECT FINAL\ITE PROJECT FINAL\x64\Release\data\grades.txt
+C:\Users\unknown\Downloads\ITE FINAL PROJ\ITE PROJECT FINAL\ITE PROJECT FINAL\x64\Release\data\attendance.txt
+C:\Users\unknown\Downloads\ITE FINAL PROJ\ITE PROJECT FINAL\ITE PROJECT FINAL\x64\Release\data\digital_student_ids.txt
+C:\Users\unknown\Downloads\ITE FINAL PROJ\ITE PROJECT FINAL\ITE PROJECT FINAL\x64\Release\data\student_achievements.txt
+C:\Users\unknown\Downloads\ITE FINAL PROJ\ITE PROJECT FINAL\ITE PROJECT FINAL\x64\Release\data\activity_logs.txt
+C:\Users\unknown\Downloads\ITE FINAL PROJ\ITE PROJECT FINAL\ITE PROJECT FINAL\x64\Release\data\teacher_accounts.txt
+C:\Users\unknown\Downloads\ITE FINAL PROJ\ITE PROJECT FINAL\ITE PROJECT FINAL\x64\Release\data\teacher_assignments.txt
+C:\Users\unknown\Downloads\ITE FINAL PROJ\ITE PROJECT FINAL\ITE PROJECT FINAL\x64\Release\data\teacher_requests.txt

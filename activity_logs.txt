@@ -1,0 +1,3 @@
+﻿"log_id","account_id","username","role","action","module","details","created_at"
+"1","{FFCE3BA6-DA9F-4E95-A1AE-865DA3214FAD}","anthonylazadas","Admin","Successful login","Account","","2026-11-23T10:54:03Z"
+"2","{FFCE3BA6-DA9F-4E95-A1AE-865DA3214FAD}","anthonylazadas","Admin","Created Teacher Account","Teacher Management","Username: teacher_7703","2026-11-23T10:54:24Z"

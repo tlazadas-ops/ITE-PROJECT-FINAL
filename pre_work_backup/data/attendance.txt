@@ -1,0 +1,2 @@
+"attendance_id","student_id","student_name","course","year_level","section","attend_date","time_in","time_out","status","remarks","created_at","updated_at"
+"1","25050322","Anthony A. Lazadas","BSIS","2nd Year","BSIS-02-04","2026-11-18","12:30","14:00","Present","","2026-11-17 17:10:52","2026-11-17 17:10:52"
