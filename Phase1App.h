@@ -842,6 +842,8 @@ namespace dfcamclp
 		HBITMAP previewBitmap_ = nullptr;
 		HBITMAP formPictureBitmap_ = nullptr;
 		Gdiplus::Image* formPictureImage_ = nullptr;
+		Gdiplus::Image* loginSchoolPhoto_ = nullptr;
+		Gdiplus::Image* loginSchoolLogo_ = nullptr;
 		std::wstring formPicturePath_;
 		std::wstring editingStudentId_;
 		bool formIsEdit_ = false;

@@ -7,6 +7,7 @@
 #include <gdiplus.h>
 #include <algorithm>
 #include <utility>
+#include <filesystem>
 
 #pragma comment(lib, "comctl32.lib")
 #pragma comment(lib, "gdiplus.lib")
@@ -33,8 +34,10 @@ namespace dfcamclp
 		HWND Label(HWND parent, HWND page, int id, const wchar_t* text, int x, int y, int width, int height, HFONT font)
 		{
 			DWORD style = WS_CHILD | WS_VISIBLE;
+			DWORD exStyle = 0;
+			if (id >= 1101 && id <= 1106) exStyle |= WS_EX_TRANSPARENT;
 			if (id == IDC_REG_PREVIEW || id == IDC_DASH_PROFILE_PREVIEW) style |= SS_BITMAP | SS_CENTERIMAGE;
-			HWND control = CreateWindowExW(0, L"STATIC", text, style, x, y, width, height, parent, reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), GetModuleHandleW(nullptr), nullptr);
+			HWND control = CreateWindowExW(exStyle, L"STATIC", text, style, x, y, width, height, parent, reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), GetModuleHandleW(nullptr), nullptr);
 			SetPage(control, page);
 			SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(font), TRUE);
 			return control;
@@ -136,6 +139,20 @@ namespace dfcamclp
 		InitCommonControlsEx(&common);
 		GdiplusStartupInput input;
 		if (GdiplusStartup(&gdiplusToken_, &input, nullptr) != Ok) return false;
+		// Login artwork is deployed beside the executable in its assets folder.
+		wchar_t modulePath[MAX_PATH]{};
+		GetModuleFileNameW(nullptr, modulePath, MAX_PATH);
+		const std::filesystem::path assetDirectory = std::filesystem::path(modulePath).parent_path() / L"assets";
+		const auto loadLoginAsset = [&](const wchar_t* filename) -> Image* {
+			const std::filesystem::path path = assetDirectory / filename;
+			if (!std::filesystem::exists(path)) return nullptr;
+			Image* image = Image::FromFile(path.c_str(), FALSE);
+			if (image && image->GetLastStatus() == Ok) return image;
+			delete image;
+			return nullptr;
+		};
+		loginSchoolPhoto_ = loadLoginAsset(L"school_photo.jpg");
+		loginSchoolLogo_ = loadLoginAsset(L"school_logo.jpg");
 		CreateFonts();
 		navyBrush_ = CreateSolidBrush(Navy);
 		backgroundBrush_ = CreateSolidBrush(Background);
@@ -2276,6 +2293,12 @@ namespace dfcamclp
 			POINT point{ rect.left, rect.top };
 			ScreenToClient(window_, &point);
 			int ctrlId = GetDlgCtrlID(control);
+			if (activePage_ == pageLogin_ && point.x < 440)
+			{
+				SetBkMode(dc, TRANSPARENT);
+				SetTextColor(dc, RGB(255, 255, 255));
+				return reinterpret_cast<LRESULT>(GetStockObject(HOLLOW_BRUSH));
+			}
 
 			if (activePage_ == pageTeacherDashboard_ || activePage_ == pageTeacherStudents_ || activePage_ == pageTeacherChangePass_)
 			{
@@ -2439,8 +2462,43 @@ namespace dfcamclp
 
 			if (activePage_ == pageLogin_)
 			{
-				RECT left{ 0, 0, 440, paint.rcPaint.bottom };
-				FillRect(dc, &left, navyBrush_);
+				const int panelHeight = designHeight_;
+				if (loginSchoolPhoto_ && loginSchoolPhoto_->GetWidth() && loginSchoolPhoto_->GetHeight())
+				{
+					Graphics graphics(dc);
+					graphics.SetInterpolationMode(InterpolationModeHighQualityBicubic);
+					graphics.SetPixelOffsetMode(PixelOffsetModeHighQuality);
+					const double sourceAspect = static_cast<double>(loginSchoolPhoto_->GetWidth()) / loginSchoolPhoto_->GetHeight();
+					const double panelAspect = 440.0 / panelHeight;
+					REAL sx = 0, sy = 0, sw = static_cast<REAL>(loginSchoolPhoto_->GetWidth()), sh = static_cast<REAL>(loginSchoolPhoto_->GetHeight());
+					if (sourceAspect > panelAspect)
+					{
+						sw = static_cast<REAL>(loginSchoolPhoto_->GetHeight() * panelAspect);
+						sx = (static_cast<REAL>(loginSchoolPhoto_->GetWidth()) - sw) * 0.5f;
+					}
+					else
+					{
+						sh = static_cast<REAL>(loginSchoolPhoto_->GetWidth() / panelAspect);
+						sy = (static_cast<REAL>(loginSchoolPhoto_->GetHeight()) - sh) * 0.5f;
+					}
+					const RectF destination(0.0f, 0.0f, 440.0f, static_cast<REAL>(panelHeight));
+					graphics.DrawImage(loginSchoolPhoto_, destination, sx, sy, sw, sh, UnitPixel);
+					SolidBrush tint(Color(112, 8, 23, 48));
+					graphics.FillRectangle(&tint, 0, 0, 440, panelHeight);
+					if (loginSchoolLogo_ && loginSchoolLogo_->GetLastStatus() == Ok)
+					{
+						GraphicsPath circle;
+						circle.AddEllipse(157, 116, 126, 126);
+						graphics.SetClip(&circle);
+						graphics.DrawImage(loginSchoolLogo_, Rect(157, 116, 126, 126));
+						graphics.ResetClip();
+					}
+				}
+				else
+				{
+					RECT left{ 0, 0, 440, panelHeight };
+					FillRect(dc, &left, navyBrush_);
+				}
 			}
 			else if (activePage_ == pageDashboard_ || activePage_ == pageRecords_ || activePage_ == pageStudentForm_ ||
 					 activePage_ == pageGrades_ || activePage_ == pageGradeForm_ || activePage_ == pageStudentGrades_ ||
@@ -3034,6 +3092,10 @@ namespace dfcamclp
 		if (cardBrush_) DeleteObject(cardBrush_);
 		if (teacherDarkNavyBrush_) DeleteObject(teacherDarkNavyBrush_);
 		if (teacherCardBrush_) DeleteObject(teacherCardBrush_);
+		delete loginSchoolPhoto_;
+		loginSchoolPhoto_ = nullptr;
+		delete loginSchoolLogo_;
+		loginSchoolLogo_ = nullptr;
 		if (gdiplusToken_) GdiplusShutdown(gdiplusToken_);
 		if (comInitialized_) { CoUninitialize(); comInitialized_ = false; }
 	}
