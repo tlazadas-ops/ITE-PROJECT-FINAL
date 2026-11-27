@@ -405,6 +405,7 @@ namespace dfcamclp
 
 		std::vector<TeacherAssignmentRecord> GetTeacherAssignments(const std::wstring& teacherId) const;
 		bool AddTeacherAssignment(TeacherAssignmentRecord& assignment, std::wstring& error);
+		bool UpdateTeacherAssignment(const TeacherAssignmentRecord& assignment, std::wstring& error);
 		bool DeleteTeacherAssignment(int64_t assignmentId, std::wstring& error);
 		bool IsTeacherAssigned(const std::wstring& teacherId, const std::wstring& subjectCode, const std::wstring& section) const;
 
@@ -716,6 +717,19 @@ namespace dfcamclp
 		IDC_TEACHER_CHANGEPASS_CONFIRM,
 		IDC_TEACHER_CHANGEPASS_SAVE,
 		IDC_TEACHER_CHANGEPASS_CANCEL,
+		IDC_TEACHER_PROF_CHANGEPASS_BTN,
+		IDC_TEACHER_PROF_BACK_BTN,
+		IDC_TEACHER_REQ_SUBJ_COMBO,
+		IDC_TEACHER_REQ_STU_COMBO,
+		IDC_TEACHER_REQ_PROPOSED_EDIT,
+		IDC_TEACHER_REQ_REASON_EDIT,
+		IDC_TEACHER_REQ_OPEN_SUBJ_BTN,
+		IDC_TEACHER_HIST_FILTER,
+		IDC_TEACHER_HIST_TABLE,
+		IDC_TEACHER_ASSIGN_ADD_AY,
+		IDC_TEACHER_ASSIGN_ADD_SEM,
+		IDC_TEACHER_ASSIGN_EDIT_BTN,
+		IDC_LOGIN_TOGGLE_PASS,
 		IDC_TEACHER_SEARCH_EDIT,
 		IDC_TEACHER_MANAGE_GRADES_BTN,
 		IDC_TEACHER_MANAGE_SUBJ_BTN,
@@ -1019,6 +1033,12 @@ namespace dfcamclp
 		// Modern Teacher Dashboard & Enrolled Students controls
 		HWND pageTeacherStudents_ = nullptr;
 		HWND pageTeacherChangePass_ = nullptr;
+		HWND pageTeacherProfile_ = nullptr;
+		HWND pageTeacherRequests_ = nullptr;
+		HWND pageTeacherHistory_ = nullptr;
+		HWND teacherHistoryTable_ = nullptr;
+		HWND teacherReqPendingTable_ = nullptr;
+		bool loginPasswordVisible_ = false;
 		HWND teacherSearchEdit_ = nullptr;
 		HWND teacherDetailName_ = nullptr;
 		HWND teacherDetailCode_ = nullptr;
@@ -1215,11 +1235,20 @@ namespace dfcamclp
 		void BuildTeacherStudentsPage(HWND parent);
 		void ShowTeacherStudentsPage(const TeacherAssignmentRecord& assignment);
 		void RefreshTeacherEnrolledStudents();
-		void HandleTeacherGradeRequestSubmitFromEnrolled();
+		bool HandleTeacherGradeRequestSubmitFromEnrolled();
 		void UpdateTeacherDetailPanel(int assignIndex);
 		void BuildTeacherChangePassPage(HWND parent);
 		void ShowTeacherChangePassPage();
 		void HandleTeacherChangePassword();
+		void BuildTeacherProfilePage(HWND parent);
+		void ShowTeacherProfilePage();
+		void BuildTeacherRequestsPage(HWND parent);
+		void ShowTeacherRequestsPage();
+		void PopulateTeacherRequestStudents();
+		void HandleTeacherRequestPageSubmit();
+		void BuildTeacherHistoryPage(HWND parent);
+		void ShowTeacherHistoryPage();
+		void RefreshTeacherHistoryPage();
 
 		void Logout();
 		void Cleanup();

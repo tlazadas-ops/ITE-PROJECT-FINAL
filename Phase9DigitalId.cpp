@@ -47,35 +47,23 @@ namespace dfcamclp
 				BITMAP info{};
 				if (bitmap && GetObjectW(bitmap, sizeof(info), &info) == sizeof(info) && info.bmWidth > 0 && info.bmHeight > 0)
 				{
-					// GDI+ returns a 32-bit HBITMAP here. StretchBlt can silently
-					// paint nothing for that bitmap on some display drivers, leaving
-					// the preview white even though card generation succeeded.
-					// Read the pixels explicitly and transfer them as a DIB instead.
-					BITMAPINFO bitmapInfo{};
-					bitmapInfo.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-					bitmapInfo.bmiHeader.biWidth = info.bmWidth;
-					bitmapInfo.bmiHeader.biHeight = -info.bmHeight; // top-down rows
-					bitmapInfo.bmiHeader.biPlanes = 1;
-					bitmapInfo.bmiHeader.biBitCount = 32;
-					bitmapInfo.bmiHeader.biCompression = BI_RGB;
-					const size_t pixelCount = static_cast<size_t>(info.bmWidth) * static_cast<size_t>(info.bmHeight);
-					std::vector<DWORD> pixels(pixelCount);
-					HDC source = GetDC(hwnd);
-					int copied = source ? GetDIBits(source, bitmap, 0, static_cast<UINT>(info.bmHeight), pixels.data(), &bitmapInfo, DIB_RGB_COLORS) : 0;
-					if (source) ReleaseDC(hwnd, source);
-					if (copied == info.bmHeight)
+					HDC memDc = CreateCompatibleDC(dc);
+					if (memDc)
 					{
+						HGDIOBJ oldBmp = SelectObject(memDc, bitmap);
 						SetStretchBltMode(dc, HALFTONE);
-						StretchDIBits(dc, 0, 0, client.right, client.bottom, 0, 0, info.bmWidth, info.bmHeight,
-							pixels.data(), &bitmapInfo, DIB_RGB_COLORS, SRCCOPY);
+						SetBrushOrgEx(dc, 0, 0, nullptr);
+						StretchBlt(dc, 0, 0, client.right, client.bottom, memDc, 0, 0, info.bmWidth, info.bmHeight, SRCCOPY);
+						SelectObject(memDc, oldBmp);
+						DeleteDC(memDc);
 					}
-					else
-					{
-						SetBkMode(dc, TRANSPARENT);
-						SetTextColor(dc, RGB(130, 35, 35));
-						DrawTextW(dc, L"ID preview pixels could not be read. Select Generate / Regenerate and try again.", -1,
-							&client, DT_CENTER | DT_VCENTER | DT_WORDBREAK);
-					}
+				}
+				else
+				{
+					SetBkMode(dc, TRANSPARENT);
+					SetTextColor(dc, RGB(100, 116, 139));
+					DrawTextW(dc, L"Select a student from the list to preview their Digital Student ID.", -1,
+						&client, DT_CENTER | DT_VCENTER | DT_WORDBREAK);
 				}
 				EndPaint(hwnd, &paint);
 				return 0;
@@ -185,7 +173,53 @@ namespace dfcamclp
 		{
 			auto grades = db.GetGrades(studentId);
 			for (const auto& grade : grades) if (!grade.academicYear.empty()) return grade.academicYear;
-			return L"Not set";
+			return L"2026-2027";
+		}
+		std::wstring ID_ResolveLogoPath()
+		{
+			const wchar_t* rel = L"assets\\school_logo.jpg";
+			if (GetFileAttributesW(rel) != INVALID_FILE_ATTRIBUTES) return rel;
+			wchar_t exePath[MAX_PATH]{};
+			if (GetModuleFileNameW(nullptr, exePath, MAX_PATH))
+			{
+				std::wstring dir(exePath);
+				size_t slash = dir.find_last_of(L"\\/");
+				if (slash != std::wstring::npos)
+				{
+					std::wstring candidate = dir.substr(0, slash + 1) + rel;
+					if (GetFileAttributesW(candidate.c_str()) != INVALID_FILE_ATTRIBUTES) return candidate;
+				}
+			}
+			return L"";
+		}
+		HBITMAP ID_BitmapToDIBSection(Bitmap& src)
+		{
+			int w = static_cast<int>(src.GetWidth());
+			int h = static_cast<int>(src.GetHeight());
+			if (w <= 0 || h <= 0) return nullptr;
+			BITMAPINFO bmi{};
+			bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+			bmi.bmiHeader.biWidth = w;
+			bmi.bmiHeader.biHeight = -h;
+			bmi.bmiHeader.biPlanes = 1;
+			bmi.bmiHeader.biBitCount = 32;
+			bmi.bmiHeader.biCompression = BI_RGB;
+			void* bits = nullptr;
+			HDC screen = GetDC(nullptr);
+			HBITMAP dib = CreateDIBSection(screen, &bmi, DIB_RGB_COLORS, &bits, nullptr, 0);
+			if (screen) ReleaseDC(nullptr, screen);
+			if (!dib) return nullptr;
+			HDC memDc = CreateCompatibleDC(nullptr);
+			if (!memDc) { DeleteObject(dib); return nullptr; }
+			HGDIOBJ oldBmp = SelectObject(memDc, dib);
+			{
+				Graphics g(memDc);
+				g.SetInterpolationMode(InterpolationModeHighQualityBicubic);
+				g.DrawImage(&src, 0, 0, w, h);
+			}
+			SelectObject(memDc, oldBmp);
+			DeleteDC(memDc);
+			return dib;
 		}
 		void ID_DrawText(Graphics& g, const wchar_t* text, REAL x, REAL y, REAL w, REAL h, REAL size, Color color, INT style = FontStyleRegular)
 		{
@@ -197,14 +231,34 @@ namespace dfcamclp
 			auto bitmap = std::make_unique<Bitmap>(width, height, PixelFormat32bppARGB);
 			Graphics g(bitmap.get()); g.SetSmoothingMode(SmoothingModeAntiAlias); g.SetTextRenderingHint(TextRenderingHintAntiAliasGridFit);
 			g.Clear(Color(255, 255, 255, 255));
-			SolidBrush navy(Color(255, 16, 29, 57)), blue(Color(255, 37, 99, 235)), light(Color(255, 244, 247, 251)), gray(Color(255, 100, 116, 139));
-			g.FillRectangle(&navy, 0, 0, width, static_cast<INT>(height * 0.18));
+			SolidBrush navy(Color(255, 13, 27, 56)), blue(Color(255, 37, 99, 235)), light(Color(255, 241, 245, 249));
 			const REAL sx = width / 1200.0f, sy = height / 760.0f;
-			ID_DrawText(g, L"DFCAMCLP", 44*sx, 25*sy, 420*sx, 42*sy, 34*sx, Color(255,255,255,255), FontStyleBold);
-			ID_DrawText(g, L"STUDENT RECORD MANAGEMENT SYSTEM", 46*sx, 68*sy, 640*sx, 28*sy, 17*sx, Color(255,220,230,245));
-			ID_DrawText(g, L"DIGITAL STUDENT ID", 44*sx, 170*sy, 700*sx, 44*sy, 27*sx, Color(255,16,29,57), FontStyleBold);
-			// Keep the existing picture path and use a neutral placeholder if it is missing.
-			RectF photo(46*sx, 235*sy, 240*sx, 290*sy);
+			g.FillRectangle(&navy, 0.0f, 0.0f, static_cast<REAL>(width), 138.0f * sy);
+			g.FillRectangle(&blue, 0.0f, 138.0f * sy, static_cast<REAL>(width), 6.0f * sy);
+
+			// Draw DFCAMCLP school logo if present
+			std::wstring logoPath = ID_ResolveLogoPath();
+			REAL textStartX = 44.0f * sx;
+			if (!logoPath.empty())
+			{
+				Image logo(logoPath.c_str());
+				if (logo.GetLastStatus() == Ok)
+				{
+					RectF logoRect(38.0f * sx, 22.0f * sy, 94.0f * sx, 94.0f * sy);
+					SolidBrush whiteBg(Color(255, 255, 255, 255));
+					g.FillEllipse(&whiteBg, logoRect);
+					g.DrawImage(&logo, RectF(logoRect.X + 4.0f * sx, logoRect.Y + 4.0f * sy, logoRect.Width - 8.0f * sx, logoRect.Height - 8.0f * sy));
+					Pen logoRing(Color(255, 56, 189, 248), 2.5f * sx);
+					g.DrawEllipse(&logoRing, logoRect);
+					textStartX = 152.0f * sx;
+				}
+			}
+
+			ID_DrawText(g, L"DR. FILEMON C. AGUILAR MEMORIAL COLLEGE OF LAS PI\x00D1AS", textStartX, 28*sy, 980*sx, 36*sy, 24*sx, Color(255,255,255,255), FontStyleBold);
+			ID_DrawText(g, L"DFCAMCLP  \x2022  OFFICIAL DIGITAL STUDENT IDENTIFICATION", textStartX, 72*sy, 860*sx, 28*sy, 17*sx, Color(255,147,197,253), FontStyleBold);
+
+			// Student profile photo
+			RectF photo(46*sx, 182*sy, 232*sx, 280*sy);
 			if (!student.profilePicturePath.empty())
 			{
 				Image image(student.profilePicturePath.c_str());
@@ -212,46 +266,64 @@ namespace dfcamclp
 				{
 					REAL scale = (std::min)(photo.Width / image.GetWidth(), photo.Height / image.GetHeight());
 					REAL dw = image.GetWidth()*scale, dh = image.GetHeight()*scale;
+					g.FillRectangle(&light, photo);
 					g.DrawImage(&image, RectF(photo.X+(photo.Width-dw)/2, photo.Y+(photo.Height-dh)/2, dw, dh));
 				}
-				else { g.FillRectangle(&light, photo); ID_DrawText(g, L"No photo", photo.X+58*sx, photo.Y+120*sy, 130*sx, 34*sy, 20*sx, Color(255,100,116,139)); }
+				else { g.FillRectangle(&light, photo); ID_DrawText(g, L"No Photo", photo.X+58*sx, photo.Y+120*sy, 130*sx, 34*sy, 20*sx, Color(255,100,116,139)); }
 			}
-			else { g.FillRectangle(&light, photo); ID_DrawText(g, L"No photo", photo.X+58*sx, photo.Y+120*sy, 130*sx, 34*sy, 20*sx, Color(255,100,116,139)); }
-			Pen photoBorder(Color(255,37,99,235), 2.0f*sx); g.DrawRectangle(&photoBorder, photo.X, photo.Y, photo.Width, photo.Height);
-			ID_DrawText(g, student.fullName.c_str(), 330*sx, 240*sy, 490*sx, 52*sy, 31*sx, Color(255,16,29,57), FontStyleBold);
-			ID_DrawText(g, L"STUDENT ID", 332*sx, 315*sy, 250*sx, 24*sy, 15*sx, Color(255,100,116,139), FontStyleBold);
-			ID_DrawText(g, student.studentId.c_str(), 332*sx, 340*sy, 440*sx, 38*sy, 24*sx, Color(255,37,99,235), FontStyleBold);
-			ID_DrawText(g, L"COURSE / PROGRAM", 332*sx, 400*sy, 250*sx, 22*sy, 14*sx, Color(255,100,116,139), FontStyleBold);
-			ID_DrawText(g, student.program.c_str(), 332*sx, 424*sy, 450*sx, 30*sy, 21*sx, Color(255,30,41,59));
-			std::wstring yearSection = student.yearLevel + L"  |  " + student.section;
-			ID_DrawText(g, L"YEAR LEVEL / SECTION", 332*sx, 472*sy, 300*sx, 22*sy, 14*sx, Color(255,100,116,139), FontStyleBold);
-			ID_DrawText(g, yearSection.c_str(), 332*sx, 496*sy, 430*sx, 30*sy, 20*sx, Color(255,30,41,59));
-			ID_DrawText(g, L"ACADEMIC YEAR", 332*sx, 544*sy, 240*sx, 22*sy, 14*sx, Color(255,100,116,139), FontStyleBold);
-			ID_DrawText(g, academicYear.c_str(), 332*sx, 568*sy, 350*sx, 30*sy, 20*sx, Color(255,30,41,59));
+			else { g.FillRectangle(&light, photo); ID_DrawText(g, L"No Photo", photo.X+58*sx, photo.Y+120*sy, 130*sx, 34*sy, 20*sx, Color(255,100,116,139)); }
+			Pen photoBorder(Color(255,37,99,235), 2.5f*sx); g.DrawRectangle(&photoBorder, photo.X, photo.Y, photo.Width, photo.Height);
+
+			// Student Details
+			std::wstring dispName = student.fullName;
+			if (dispName.empty()) dispName = student.firstName + L" " + student.lastName;
+			ID_DrawText(g, dispName.c_str(), 312*sx, 184*sy, 480*sx, 54*sy, 30*sx, Color(255,13,27,56), FontStyleBold);
+			ID_DrawText(g, L"STUDENT ID", 314*sx, 258*sy, 250*sx, 24*sy, 14*sx, Color(255,100,116,139), FontStyleBold);
+			ID_DrawText(g, student.studentId.c_str(), 314*sx, 282*sy, 440*sx, 38*sy, 25*sx, Color(255,37,99,235), FontStyleBold);
+			ID_DrawText(g, L"COURSE / PROGRAM", 314*sx, 342*sy, 250*sx, 22*sy, 14*sx, Color(255,100,116,139), FontStyleBold);
+			ID_DrawText(g, student.program.c_str(), 314*sx, 366*sy, 460*sx, 30*sy, 21*sx, Color(255,30,41,59), FontStyleBold);
+			std::wstring yearSection = student.yearLevel + L"  |  Section " + student.section;
+			ID_DrawText(g, L"YEAR LEVEL / SECTION", 314*sx, 420*sy, 320*sx, 22*sy, 14*sx, Color(255,100,116,139), FontStyleBold);
+			ID_DrawText(g, yearSection.c_str(), 314*sx, 444*sy, 460*sx, 30*sy, 20*sx, Color(255,30,41,59));
+			ID_DrawText(g, L"ACADEMIC YEAR", 314*sx, 498*sy, 240*sx, 22*sy, 14*sx, Color(255,100,116,139), FontStyleBold);
+			ID_DrawText(g, academicYear.c_str(), 314*sx, 522*sy, 350*sx, 30*sy, 20*sx, Color(255,30,41,59));
+
 			const wchar_t* status = id.status.c_str();
-			ID_DrawText(g, L"ID STATUS", 46*sx, 555*sy, 180*sx, 22*sy, 14*sx, Color(255,100,116,139), FontStyleBold);
-			ID_DrawText(g, status, 46*sx, 580*sy, 220*sx, 32*sy, 21*sx, id.status == L"Active" ? Color(255,22,163,74) : Color(255,220,38,38), FontStyleBold);
+			ID_DrawText(g, L"ID STATUS", 46*sx, 492*sy, 180*sx, 22*sy, 14*sx, Color(255,100,116,139), FontStyleBold);
+			ID_DrawText(g, status, 46*sx, 518*sy, 220*sx, 34*sy, 22*sx, id.status == L"Active" ? Color(255,22,163,74) : Color(255,220,38,38), FontStyleBold);
+
+			// Separate Right-Side QR Verification Panel
+			RectF qrPanel(808*sx, 174*sy, 354*sx, 456*sy);
+			SolidBrush qrPanelBg(Color(255, 248, 250, 252));
+			Pen qrPanelBorder(Color(255, 191, 219, 254), 2.0f*sx);
+			g.FillRectangle(&qrPanelBg, qrPanel);
+			g.DrawRectangle(&qrPanelBorder, qrPanel);
+			g.FillRectangle(&navy, qrPanel.X, qrPanel.Y, qrPanel.Width, 44.0f*sy);
+			ID_DrawText(g, L"QR VERIFICATION", qrPanel.X + 78*sx, qrPanel.Y + 10*sy, 220*sx, 28*sy, 17*sx, Color(255,255,255,255), FontStyleBold);
+
 			if (id.status == L"Active" && !id.token.empty())
 			{
 				// High contrast QR with a four-module quiet zone around it.
 				std::string payload = "DFCAMCLP-ID:v1:";
 				for (wchar_t c : id.token) payload.push_back(static_cast<char>(c));
 				auto qr = qrcodegen::QrCode::encodeText(payload.c_str(), qrcodegen::QrCode::Ecc::MEDIUM);
-				int modules = qr.getSize() + 8; REAL box = 294*sx, module = box / modules, ox = 854*sx, oy = 218*sy;
-				g.FillRectangle(&light, ox, oy, box, box); SolidBrush black(Color(255,0,0,0));
+				int modules = qr.getSize() + 8; REAL box = 290*sx, module = box / modules, ox = qrPanel.X + 32*sx, oy = qrPanel.Y + 62*sy;
+				SolidBrush white(Color(255,255,255,255)), black(Color(255,0,0,0));
+				g.FillRectangle(&white, ox, oy, box, box);
 				for (int y = 0; y < qr.getSize(); ++y) for (int x = 0; x < qr.getSize(); ++x)
-					if (qr.getModule(x, y)) g.FillRectangle(&black, ox+(x+4)*module, oy+(y+4)*module, module+0.2f, module+0.2f);
-				ID_DrawText(g, L"Scan to verify student ID", 826*sx, 530*sy, 350*sx, 34*sy, 17*sx, Color(255,30,41,59), FontStyleBold);
+					if (qr.getModule(x, y)) g.FillRectangle(&black, ox+(x+4)*module, oy+(y+4)*module, module+0.25f, module+0.25f);
+				ID_DrawText(g, L"Scan to verify student ID", qrPanel.X + 52*sx, qrPanel.Y + 368*sy, 260*sx, 28*sy, 17*sx, Color(255,13,27,56), FontStyleBold);
+				std::wstring refText = L"REF: " + id.token.substr(0, (std::min<size_t>)(12, id.token.size()));
+				ID_DrawText(g, refText.c_str(), qrPanel.X + 68*sx, qrPanel.Y + 402*sy, 240*sx, 24*sy, 14*sx, Color(255,100,116,139), FontStyleBold);
 			}
 			else
 			{
-				g.FillRectangle(&light, 826*sx, 218*sy, 330*sx, 294*sy);
-				ID_DrawText(g, L"ID NOT ISSUED", 846*sx, 315*sy, 290*sx, 38*sy, 25*sx, Color(255,100,116,139), FontStyleBold);
-				ID_DrawText(g, L"Select Generate / Regenerate", 846*sx, 362*sy, 290*sx, 28*sy, 17*sx, Color(255,30,41,59));
-				ID_DrawText(g, L"to create a verified QR code.", 846*sx, 394*sy, 290*sx, 28*sy, 17*sx, Color(255,30,41,59));
+				ID_DrawText(g, L"ID NOT ISSUED", qrPanel.X + 68*sx, qrPanel.Y + 150*sy, 240*sx, 36*sy, 24*sx, Color(255,100,116,139), FontStyleBold);
+				ID_DrawText(g, L"Click Generate / Regenerate", qrPanel.X + 42*sx, qrPanel.Y + 205*sy, 280*sx, 28*sy, 16*sx, Color(255,30,41,59));
+				ID_DrawText(g, L"to create a verified QR code.", qrPanel.X + 42*sx, qrPanel.Y + 235*sy, 280*sx, 28*sy, 16*sx, Color(255,30,41,59));
 			}
 			Pen footerRule(Color(255,37,99,235), 2.0f*sx); g.DrawLine(&footerRule, 44*sx, 670*sy, 1156*sx, 670*sy);
-			ID_DrawText(g, L"Student Record Management System", 46*sx, 690*sy, 670*sx, 30*sy, 17*sx, Color(255,100,116,139));
+			ID_DrawText(g, L"DFCAMCLP Student Record Management System  |  Official Digital ID", 46*sx, 690*sy, 800*sx, 30*sy, 16*sx, Color(255,100,116,139));
 			return bitmap;
 		}
 		bool ID_SaveBitmap(Bitmap& bitmap, const std::wstring& path)
@@ -354,12 +426,14 @@ namespace dfcamclp
 			SetWindowTextW(myDigitalIdStatusLabel_, L"The QR reference could not be verified."); return;
 		}
 		RECT previewRect{}; GetClientRect(GetDlgItem(window_, IDC_MY_ID_PREVIEW), &previewRect);
-		auto card = ID_RenderCard(*student, id, ID_LatestAcademicYear(db_, ownId), (std::max)(1L, previewRect.right), (std::max)(1L, previewRect.bottom));
+		int pw = previewRect.right > 10 ? static_cast<int>(previewRect.right) : 800;
+		int ph = previewRect.bottom > 10 ? static_cast<int>(previewRect.bottom) : 500;
+		auto card = ID_RenderCard(*student, id, ID_LatestAcademicYear(db_, ownId), pw, ph);
 		HWND preview = GetDlgItem(window_, IDC_MY_ID_PREVIEW);
 		ID_SetPictureBitmap(preview, nullptr);
 		if (myDigitalIdPreviewBitmap_) DeleteObject(myDigitalIdPreviewBitmap_);
-		myDigitalIdPreviewBitmap_ = nullptr;
-		if (card->GetHBITMAP(Color(255,255,255), &myDigitalIdPreviewBitmap_) == Ok && myDigitalIdPreviewBitmap_)
+		myDigitalIdPreviewBitmap_ = ID_BitmapToDIBSection(*card);
+		if (myDigitalIdPreviewBitmap_)
 		{
 			ID_SetPictureBitmap(preview, myDigitalIdPreviewBitmap_);
 			InvalidateRect(preview, nullptr, TRUE); UpdateWindow(preview);
@@ -448,11 +522,14 @@ namespace dfcamclp
 			else SetWindowTextW(digitalIdStatusLabel_, (L"ID status: " + id.status + L". Generate / Regenerate an Active ID to display a QR code.").c_str());
 			if (id.status == L"Active" && id.token.empty()) id.status = L"Token missing";
 			RECT previewRect{}; GetClientRect(GetDlgItem(window_, IDC_ID_PREVIEW), &previewRect);
-			auto card = ID_RenderCard(*student, id, ID_LatestAcademicYear(db_, student->studentId), (std::max)(1L, previewRect.right), (std::max)(1L, previewRect.bottom));
+			int pw = previewRect.right > 10 ? static_cast<int>(previewRect.right) : 470;
+			int ph = previewRect.bottom > 10 ? static_cast<int>(previewRect.bottom) : 297;
+			auto card = ID_RenderCard(*student, id, ID_LatestAcademicYear(db_, student->studentId), pw, ph);
 			HWND preview = GetDlgItem(window_, IDC_ID_PREVIEW);
 			ID_SetPictureBitmap(preview, nullptr);
 			if (digitalIdPreviewBitmap_) { DeleteObject(digitalIdPreviewBitmap_); digitalIdPreviewBitmap_ = nullptr; }
-			if (card->GetHBITMAP(Color(255,255,255), &digitalIdPreviewBitmap_) == Ok && digitalIdPreviewBitmap_)
+			digitalIdPreviewBitmap_ = ID_BitmapToDIBSection(*card);
+			if (digitalIdPreviewBitmap_)
 			{
 				ID_SetPictureBitmap(preview, digitalIdPreviewBitmap_);
 				InvalidateRect(preview, nullptr, TRUE); UpdateWindow(preview);
@@ -467,12 +544,14 @@ namespace dfcamclp
 			SetWindowTextW(digitalIdStatusLabel_, L"The saved QR reference is invalid or belongs to another student."); return;
 		}
 		RECT previewRect{}; GetClientRect(GetDlgItem(window_, IDC_ID_PREVIEW), &previewRect);
-		auto card = ID_RenderCard(*student, id, ID_LatestAcademicYear(db_, student->studentId), (std::max)(1L, previewRect.right), (std::max)(1L, previewRect.bottom));
+		int pw = previewRect.right > 10 ? static_cast<int>(previewRect.right) : 470;
+		int ph = previewRect.bottom > 10 ? static_cast<int>(previewRect.bottom) : 297;
+		auto card = ID_RenderCard(*student, id, ID_LatestAcademicYear(db_, student->studentId), pw, ph);
 		HWND preview = GetDlgItem(window_, IDC_ID_PREVIEW);
 		ID_SetPictureBitmap(preview, nullptr);
 		if (digitalIdPreviewBitmap_) DeleteObject(digitalIdPreviewBitmap_);
-		digitalIdPreviewBitmap_ = nullptr;
-		if (card->GetHBITMAP(Color(255,255,255), &digitalIdPreviewBitmap_) != Ok || !digitalIdPreviewBitmap_)
+		digitalIdPreviewBitmap_ = ID_BitmapToDIBSection(*card);
+		if (!digitalIdPreviewBitmap_)
 		{
 			SetWindowTextW(digitalIdStatusLabel_, L"The ID is Active, but Windows could not render its preview image.");
 			return;

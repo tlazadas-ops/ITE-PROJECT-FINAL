@@ -198,8 +198,8 @@ bool StudentDatabase::AddAchievement(AchievementRecord&r,std::wstring&e){if(!Val
 bool StudentDatabase::UpdateAchievement(const AchievementRecord&r,std::wstring&e){if(r.achievementId<=0||!ValidAchievement(r,e)||!Exists(r.studentId))return false;Rows n=g.achievements;auto i=std::find_if(n.begin(),n.end(),[&](auto&x){return Num(x,0)==r.achievementId;});if(i==n.end()){e=L"Achievement record not found.";return false;}*i=AchievementRow(r);if(!Save(L"student_achievements.txt",kAchievementHeader,n,e))return false;g.achievements.swap(n);return true;}
 bool StudentDatabase::DeleteAchievement(int64_t id,std::wstring&e){Rows n=g.achievements;auto z=n.size();n.erase(std::remove_if(n.begin(),n.end(),[&](auto&r){return Num(r,0)==id;}),n.end());if(n.size()==z){e=L"Achievement record not found.";return false;}if(!Save(L"student_achievements.txt",kAchievementHeader,n,e))return false;g.achievements.swap(n);return true;}
 
-bool StudentDatabase::AddActivityLog(const ActivityLogRecord&r,std::wstring&e){if(r.accountId.empty()||r.username.empty()||(r.role!=L"Admin"&&r.role!=L"Student")||r.action.empty()||r.module.empty()){e=L"Activity log identity, role, action, and module are required.";return false;}if(r.accountId.size()>128||r.username.size()>128||r.action.size()>160||r.module.size()>80||r.details.size()>1500){e=L"Activity log data exceeds the permitted length.";return false;}Rows n=g.logs;n.push_back({N(NextId(n)),r.accountId,r.username,r.role,r.action,r.module,r.details,r.createdAt.empty()?CurrentUtc():r.createdAt});if(!Save(L"activity_logs.txt",kLogHeader,n,e))return false;g.logs.swap(n);return true;}
-std::vector<ActivityLogRecord> StudentDatabase::SearchActivityLogs(const std::wstring&u,const std::wstring&a,const std::wstring&role,const std::wstring&module,const std::wstring&from,const std::wstring&to,bool newest,std::wstring&e)const{std::vector<ActivityLogRecord>v;e.clear();if((!from.empty()&&!IsValidDate(from))||(!to.empty()&&!IsValidDate(to))){e=L"Activity log date filter is invalid.";return v;}for(auto&r:g.logs){auto date=Get(r,7);if(!u.empty()&&!Has(Get(r,2),u))continue;if(!a.empty()&&!Has(Get(r,4),a)&&!Has(Get(r,5),a)&&!Has(Get(r,6),a))continue;if((role==L"Admin"||role==L"Student")&&Get(r,3)!=role)continue;if(!module.empty()&&!CI(Get(r,5),module))continue;if(!from.empty()&&date.substr(0,10)<from)continue;if(!to.empty()&&date.substr(0,10)>to)continue;ActivityLogRecord x;x.logId=Num(r,0);x.accountId=Get(r,1);x.username=Get(r,2);x.role=Get(r,3);x.action=Get(r,4);x.module=Get(r,5);x.details=Get(r,6);x.createdAt=date;v.push_back(x);}std::sort(v.begin(),v.end(),[newest](auto&a,auto&b){return newest?a.createdAt>b.createdAt:a.createdAt<b.createdAt;});return v;}
+bool StudentDatabase::AddActivityLog(const ActivityLogRecord&r,std::wstring&e){if(r.accountId.empty()||r.username.empty()||(r.role!=L"Admin"&&r.role!=L"Teacher"&&r.role!=L"Student")||r.action.empty()||r.module.empty()){e=L"Activity log identity, role, action, and module are required.";return false;}if(r.accountId.size()>128||r.username.size()>128||r.action.size()>160||r.module.size()>80||r.details.size()>1500){e=L"Activity log data exceeds the permitted length.";return false;}Rows n=g.logs;n.push_back({N(NextId(n)),r.accountId,r.username,r.role,r.action,r.module,r.details,r.createdAt.empty()?CurrentUtc():r.createdAt});if(!Save(L"activity_logs.txt",kLogHeader,n,e))return false;g.logs.swap(n);return true;}
+std::vector<ActivityLogRecord> StudentDatabase::SearchActivityLogs(const std::wstring&u,const std::wstring&a,const std::wstring&role,const std::wstring&module,const std::wstring&from,const std::wstring&to,bool newest,std::wstring&e)const{std::vector<ActivityLogRecord>v;e.clear();if((!from.empty()&&!IsValidDate(from))||(!to.empty()&&!IsValidDate(to))){e=L"Activity log date filter is invalid.";return v;}for(auto&r:g.logs){auto date=Get(r,7);if(!u.empty()&&!Has(Get(r,2),u))continue;if(!a.empty()&&!Has(Get(r,4),a)&&!Has(Get(r,5),a)&&!Has(Get(r,6),a))continue;if((role==L"Admin"||role==L"Teacher"||role==L"Student")&&Get(r,3)!=role)continue;if(!module.empty()&&!CI(Get(r,5),module))continue;if(!from.empty()&&date.substr(0,10)<from)continue;if(!to.empty()&&date.substr(0,10)>to)continue;ActivityLogRecord x;x.logId=Num(r,0);x.accountId=Get(r,1);x.username=Get(r,2);x.role=Get(r,3);x.action=Get(r,4);x.module=Get(r,5);x.details=Get(r,6);x.createdAt=date;v.push_back(x);}std::sort(v.begin(),v.end(),[newest](auto&a,auto&b){return newest?a.createdAt>b.createdAt:a.createdAt<b.createdAt;});return v;}
 
 bool StudentDatabase::AddGrade(const GradeRecord&r,std::wstring&e){if(!Exists(r.studentId)){e=L"Student ID does not exist in student records.";return false;}if(GradeExists(r.studentId,r.subjectCode,r.semester,r.academicYear)){e=L"A grade entry for this subject and term already exists.";return false;}GradeRecord x=r;x.gradeId=NextId(g.grades);x.createdAt=x.updatedAt=CurrentUtc();Rows n=g.grades;n.push_back(GradeRow(x));if(!Save(L"grades.txt",kGradeHeader,n,e))return false;g.grades.swap(n);return true;}
 bool StudentDatabase::UpdateGrade(const GradeRecord&r,std::wstring&e){if(GradeExists(r.studentId,r.subjectCode,r.semester,r.academicYear,r.gradeId)){e=L"Another grade entry for this subject and term already exists.";return false;}Rows n=g.grades;auto i=std::find_if(n.begin(),n.end(),[&](auto&x){return Num(x,0)==r.gradeId;});if(i==n.end()){e=L"Grade record not found.";return false;}GradeRecord x=r;x.createdAt=Get(*i,9);x.updatedAt=CurrentUtc();*i=GradeRow(x);if(!Save(L"grades.txt",kGradeHeader,n,e))return false;g.grades.swap(n);return true;}
@@ -336,7 +336,9 @@ bool StudentDatabase::AddTeacherAssignment(TeacherAssignmentRecord& assignment, 
     }
     for (const auto& r : g.assignments)
     {
-        if (CI(Get(r, 1), assignment.teacherId) && CI(Get(r, 2), assignment.subjectCode) && CI(Get(r, 3), assignment.section))
+        if (CI(Get(r, 1), assignment.teacherId) && CI(Get(r, 2), assignment.subjectCode) &&
+            CI(Get(r, 3), assignment.section) && CI(Get(r, 4), assignment.academicYear) &&
+            CI(Get(r, 5), assignment.semester))
         {
             error = L"This assignment already exists for this teacher.";
             return false;
@@ -346,6 +348,34 @@ bool StudentDatabase::AddTeacherAssignment(TeacherAssignmentRecord& assignment, 
     assignment.createdAt = CurrentUtc();
     Rows next = g.assignments;
     next.push_back({ N(assignment.assignmentId), assignment.teacherId, assignment.subjectCode, assignment.section, assignment.academicYear, assignment.semester, assignment.createdAt });
+    if (!Save(L"teacher_assignments.txt", kAssignmentHeader, next, error)) return false;
+    g.assignments.swap(next);
+    return true;
+}
+
+bool StudentDatabase::UpdateTeacherAssignment(const TeacherAssignmentRecord& assignment, std::wstring& error)
+{
+    if (assignment.assignmentId <= 0 || assignment.teacherId.empty() || assignment.subjectCode.empty() || assignment.section.empty())
+    {
+        error = L"Assignment ID, Teacher, Subject Code, and Section are required.";
+        return false;
+    }
+    for (const auto& r : g.assignments)
+    {
+        if (Num(r, 0) != assignment.assignmentId &&
+            CI(Get(r, 1), assignment.teacherId) && CI(Get(r, 2), assignment.subjectCode) &&
+            CI(Get(r, 3), assignment.section) && CI(Get(r, 4), assignment.academicYear) &&
+            CI(Get(r, 5), assignment.semester))
+        {
+            error = L"Another assignment with the same subject, section, academic year, and semester already exists.";
+            return false;
+        }
+    }
+    Rows next = g.assignments;
+    auto it = std::find_if(next.begin(), next.end(), [&](const Row& r) { return Num(r, 0) == assignment.assignmentId; });
+    if (it == next.end()) { error = L"Assignment not found."; return false; }
+    std::wstring created = Get(*it, 6).empty() ? CurrentUtc() : Get(*it, 6);
+    *it = { N(assignment.assignmentId), assignment.teacherId, assignment.subjectCode, assignment.section, assignment.academicYear, assignment.semester, created };
     if (!Save(L"teacher_assignments.txt", kAssignmentHeader, next, error)) return false;
     g.assignments.swap(next);
     return true;

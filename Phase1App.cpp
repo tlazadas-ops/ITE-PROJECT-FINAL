@@ -228,6 +228,9 @@ namespace dfcamclp
 		pageTeacherDashboard_ = CreateWindowExW(0, L"STATIC", L"", WS_CHILD, 0, 0, 1200, 720, window_, nullptr, instance_, nullptr);
 		pageTeacherStudents_ = CreateWindowExW(0, L"STATIC", L"", WS_CHILD, 0, 0, 1200, 720, window_, nullptr, instance_, nullptr);
 		pageTeacherChangePass_ = CreateWindowExW(0, L"STATIC", L"", WS_CHILD, 0, 0, 1200, 720, window_, nullptr, instance_, nullptr);
+		pageTeacherProfile_ = CreateWindowExW(0, L"STATIC", L"", WS_CHILD, 0, 0, 1200, 720, window_, nullptr, instance_, nullptr);
+		pageTeacherRequests_ = CreateWindowExW(0, L"STATIC", L"", WS_CHILD, 0, 0, 1200, 720, window_, nullptr, instance_, nullptr);
+		pageTeacherHistory_ = CreateWindowExW(0, L"STATIC", L"", WS_CHILD, 0, 0, 1200, 720, window_, nullptr, instance_, nullptr);
 		pageTeacherManagement_ = CreateWindowExW(0, L"STATIC", L"", WS_CHILD, 0, 0, 1200, 720, window_, nullptr, instance_, nullptr);
 		pageTeacherForm_ = CreateWindowExW(0, L"STATIC", L"", WS_CHILD, 0, 0, 1200, 720, window_, nullptr, instance_, nullptr);
 		pageAdminApproval_ = CreateWindowExW(0, L"STATIC", L"", WS_CHILD, 0, 0, 1200, 720, window_, nullptr, instance_, nullptr);
@@ -259,12 +262,15 @@ namespace dfcamclp
 		BuildTeacherDashboardPage(pageTeacherDashboard_);
 		BuildTeacherStudentsPage(pageTeacherStudents_);
 		BuildTeacherChangePassPage(pageTeacherChangePass_);
+		BuildTeacherProfilePage(pageTeacherProfile_);
+		BuildTeacherRequestsPage(pageTeacherRequests_);
+		BuildTeacherHistoryPage(pageTeacherHistory_);
 		BuildTeacherManagementPage(pageTeacherManagement_);
 		BuildTeacherFormPage(pageTeacherForm_);
 		BuildAdminApprovalPage(pageAdminApproval_);
 
 		// Record original control positions for responsive scaling
-		for (HWND page : { pageSidebar_, pageLogin_, pageRegister_, pageSetup_, pageDashboard_, pageRecords_, pageStudentForm_, pageGrades_, pageGradeForm_, pageStudentGrades_, pageAnalytics_, pageAttendance_, pageAttendForm_, pageStudentAttend_, pageRanking_, pageStudentRanking_, pageReportCard_, pageStudentReportCard_, pageDigitalId_, pageMyDigitalId_, pageAdminPortfolio_, pageStudentPortfolio_, pageAchievementForm_, pageActivityLogs_, pageTeacherDashboard_, pageTeacherStudents_, pageTeacherChangePass_, pageTeacherManagement_, pageTeacherForm_, pageAdminApproval_ })
+		for (HWND page : { pageSidebar_, pageLogin_, pageRegister_, pageSetup_, pageDashboard_, pageRecords_, pageStudentForm_, pageGrades_, pageGradeForm_, pageStudentGrades_, pageAnalytics_, pageAttendance_, pageAttendForm_, pageStudentAttend_, pageRanking_, pageStudentRanking_, pageReportCard_, pageStudentReportCard_, pageDigitalId_, pageMyDigitalId_, pageAdminPortfolio_, pageStudentPortfolio_, pageAchievementForm_, pageActivityLogs_, pageTeacherDashboard_, pageTeacherStudents_, pageTeacherChangePass_, pageTeacherProfile_, pageTeacherRequests_, pageTeacherHistory_, pageTeacherManagement_, pageTeacherForm_, pageAdminApproval_ })
 		{
 			if (page)
 				RecordOriginalRects(page);
@@ -281,7 +287,7 @@ namespace dfcamclp
 			page == pageRanking_ || page == pageStudentRanking_ ||
 			page == pageReportCard_ || page == pageStudentReportCard_ || page == pageDigitalId_ || page == pageMyDigitalId_ ||
 			page == pageAdminPortfolio_ || page == pageStudentPortfolio_ || page == pageAchievementForm_ || page == pageActivityLogs_ ||
-			page == pageTeacherDashboard_ || page == pageTeacherStudents_ || page == pageTeacherChangePass_ || page == pageTeacherManagement_ || page == pageTeacherForm_ || page == pageAdminApproval_);
+			page == pageTeacherDashboard_ || page == pageTeacherStudents_ || page == pageTeacherChangePass_ || page == pageTeacherProfile_ || page == pageTeacherRequests_ || page == pageTeacherHistory_ || page == pageTeacherManagement_ || page == pageTeacherForm_ || page == pageAdminApproval_);
 
 		ShowWindow(pageLogin_, SW_HIDE);
 		ShowWindow(pageRegister_, SW_HIDE);
@@ -309,6 +315,9 @@ namespace dfcamclp
 		if (pageTeacherDashboard_) ShowWindow(pageTeacherDashboard_, SW_HIDE);
 		if (pageTeacherStudents_) ShowWindow(pageTeacherStudents_, SW_HIDE);
 		if (pageTeacherChangePass_) ShowWindow(pageTeacherChangePass_, SW_HIDE);
+		if (pageTeacherProfile_) ShowWindow(pageTeacherProfile_, SW_HIDE);
+		if (pageTeacherRequests_) ShowWindow(pageTeacherRequests_, SW_HIDE);
+		if (pageTeacherHistory_) ShowWindow(pageTeacherHistory_, SW_HIDE);
 		if (pageTeacherManagement_) ShowWindow(pageTeacherManagement_, SW_HIDE);
 		if (pageTeacherForm_) ShowWindow(pageTeacherForm_, SW_HIDE);
 		if (pageAdminApproval_) ShowWindow(pageAdminApproval_, SW_HIDE);
@@ -391,6 +400,10 @@ namespace dfcamclp
 	void Application::ShowLoginPage()
 	{
 		ShowPage(pageLogin_);
+		loginPasswordVisible_ = false;
+		HWND passEdit = GetDlgItem(window_, IDC_LOGIN_PASSWORD);
+		if (passEdit) SendMessageW(passEdit, EM_SETPASSWORDCHAR, static_cast<WPARAM>(L'\x25CF'), 0);
+		SetDlgItemTextW(window_, IDC_LOGIN_TOGGLE_PASS, L"Show");
 		SetWindowTextW(GetDlgItem(window_, IDC_LOGIN_USERNAME), rememberUsername_.c_str());
 		CheckDlgButton(window_, IDC_LOGIN_REMEMBER, rememberMe_ ? BST_CHECKED : BST_UNCHECKED);
 		SetFocus(GetDlgItem(window_, IDC_LOGIN_USERNAME));
@@ -449,10 +462,11 @@ namespace dfcamclp
 		Label(window_, parent, 1106, L"\x00A9 2026 DFCAMCLP", 48, 660, 220, 22, regularFont_);
 		Label(window_, parent, 1107, L"Welcome back", 620, 170, 400, 45, titleFont_);
 		Label(window_, parent, 1108, L"Sign in to continue to your account", 620, 222, 400, 25, regularFont_);
-		Label(window_, parent, 1109, L"Username", 620, 270, 400, 22, regularFont_);
+		Label(window_, parent, 1109, L"Username or Student ID", 620, 270, 400, 22, regularFont_);
 		HWND userEdit = Edit(window_, parent, IDC_LOGIN_USERNAME, 620, 295, 380, 38, regularFont_);
 		Label(window_, parent, 1110, L"Password", 620, 350, 400, 22, regularFont_);
-		HWND passEdit = Edit(window_, parent, IDC_LOGIN_PASSWORD, 620, 375, 380, 38, regularFont_, true);
+		HWND passEdit = Edit(window_, parent, IDC_LOGIN_PASSWORD, 620, 375, 310, 38, regularFont_, true);
+		Button(window_, parent, IDC_LOGIN_TOGGLE_PASS, L"Show", 936, 375, 64, 38, regularFont_);
 
 		if (!g_originalEditProc)
 		{
@@ -694,13 +708,32 @@ namespace dfcamclp
 		GetText(window_, IDC_LOGIN_PASSWORD, password);
 		if (username.empty() || password.empty())
 		{
-			MessageBoxW(window_, L"Enter both your username and password.", L"Sign in", MB_ICONWARNING);
+			MessageBoxW(window_, L"Enter both your username / Student ID and password.", L"Sign in", MB_ICONWARNING);
 			return;
 		}
+		auto trimStr = [](std::wstring s) {
+			while (!s.empty() && iswspace(s.front())) s.erase(s.begin());
+			while (!s.empty() && iswspace(s.back())) s.pop_back();
+			return s;
+		};
+		username = trimStr(username);
 		LoginResult result = store_.Authenticate(username, password);
 		if (!result.success)
 		{
-			// Check if username was entered as an email, teacher full name, or employee ID
+			// Allow students to sign in using their Student ID
+			std::wstring normInput = ToLower(username);
+			for (const auto& a : store_.Accounts())
+			{
+				if (a.role == Role::Student && !a.linkedStudentId.empty() && ToLower(a.linkedStudentId) == normInput)
+				{
+					result = store_.Authenticate(a.username, password);
+					break;
+				}
+			}
+		}
+		if (!result.success)
+		{
+			// Check if username was entered as a teacher email, full name, or employee ID
 			std::wstring normInput = ToLower(username);
 			for (const auto& t : db_.LoadAllTeachers())
 			{
@@ -727,7 +760,12 @@ namespace dfcamclp
 		}
 		if (!result.success)
 		{
-			MessageBoxW(window_, result.message.c_str(), L"Sign in failed", MB_ICONWARNING);
+			std::wstring msg = result.message.empty() ? L"Incorrect Student ID / username or password." : result.message;
+			if (msg == L"Incorrect username or password.")
+			{
+				msg = L"Incorrect Student ID / username or password.";
+			}
+			MessageBoxW(window_, msg.c_str(), L"Sign in failed", MB_ICONWARNING);
 			return;
 		}
 		rememberMe_ = IsDlgButtonChecked(window_, IDC_LOGIN_REMEMBER) == BST_CHECKED;
@@ -745,18 +783,24 @@ namespace dfcamclp
 		GetText(window_, IDC_REG_PASSWORD, password);
 		GetText(window_, IDC_REG_CONFIRM, confirm);
 
+		while (!studentId.empty() && iswspace(studentId.front())) studentId.erase(studentId.begin());
+		while (!studentId.empty() && iswspace(studentId.back())) studentId.pop_back();
+		while (!username.empty() && iswspace(username.front())) username.erase(username.begin());
+		while (!username.empty() && iswspace(username.back())) username.pop_back();
+
 		if (studentId.empty() || fullName.empty() || username.empty() || password.empty() || confirm.empty())
 		{
 			SetMessage(pageRegister_, L"All fields are required.", true);
 			return;
 		}
-		const StudentRecord* student = store_.FindStudent(studentId);
+		const StudentRecord* student = db_.FindById(studentId);
+		if (!student) student = store_.FindStudent(studentId);
 		if (!student)
 		{
 			SetMessage(pageRegister_, L"Student ID was not found in the DFCAMCLP student records.", true);
 			return;
 		}
-		if (store_.StudentHasAccount(studentId))
+		if (store_.StudentHasAccount(student->studentId))
 		{
 			SetMessage(pageRegister_, L"This student already has an account.", true);
 			return;
@@ -930,6 +974,16 @@ namespace dfcamclp
 			RefreshTeacherDashboard();
 			return;
 		}
+		if (controlId == IDC_TEACHER_REQ_SUBJ_COMBO && notificationCode == CBN_SELCHANGE)
+		{
+			PopulateTeacherRequestStudents();
+			return;
+		}
+		if (controlId == IDC_TEACHER_HIST_FILTER && notificationCode == CBN_SELCHANGE)
+		{
+			RefreshTeacherHistoryPage();
+			return;
+		}
 
 		if (notificationCode != BN_CLICKED) return;
 
@@ -938,6 +992,19 @@ namespace dfcamclp
 		case IDC_LOGIN_BUTTON:
 			HandleLogin();
 			break;
+		case IDC_LOGIN_TOGGLE_PASS:
+		{
+			loginPasswordVisible_ = !loginPasswordVisible_;
+			HWND passEdit = GetDlgItem(window_, IDC_LOGIN_PASSWORD);
+			if (passEdit)
+			{
+				SendMessageW(passEdit, EM_SETPASSWORDCHAR, loginPasswordVisible_ ? 0 : static_cast<WPARAM>(L'\x25CF'), 0);
+				InvalidateRect(passEdit, nullptr, TRUE);
+				SetFocus(passEdit);
+			}
+			SetDlgItemTextW(window_, IDC_LOGIN_TOGGLE_PASS, loginPasswordVisible_ ? L"Hide" : L"Show");
+			break;
+		}
 		case IDC_LOGIN_REGISTER:
 			ShowRegistrationPage();
 			break;
@@ -1177,52 +1244,34 @@ namespace dfcamclp
 			ShowTeacherDashboardPage();
 			break;
 		case IDC_TEACHER_NAV_REQUESTS:
+			ShowTeacherRequestsPage();
+			break;
 		case IDC_TEACHER_NAV_HISTORY:
-			if (hasCurrentAccount_)
-			{
-				const TeacherProfileRecord* prof = db_.FindTeacherById(currentAccount_.accountId);
-				std::wstring tName = prof ? prof->fullName : currentAccount_.username;
-				auto reqs = db_.GetTeacherRequests(currentAccount_.accountId);
-				std::wstring msg = L"Grade Requests History for " + tName + L":\n\n";
-				if (reqs.empty())
-				{
-					msg += L"No grade requests submitted yet.\nSelect an assigned subject and click 'Manage Grades' to submit a grade request.";
-				}
-				else
-				{
-					for (const auto& r : reqs)
-					{
-						msg += L"• " + r.studentId + L" - " + r.subjectCode + L": " + r.proposedValues +
-							L" [" + r.status + L"]\n  Reason: " + r.reason + L"\n";
-						if (!r.adminRemarks.empty())
-						{
-							msg += L"  Admin Remarks: " + r.adminRemarks + L"\n";
-						}
-					}
-				}
-				MessageBoxW(window_, msg.c_str(), L"Grade Requests History", MB_ICONINFORMATION);
-			}
+			ShowTeacherHistoryPage();
 			break;
 		case IDC_TEACHER_NAV_PROFILE:
-			if (hasCurrentAccount_)
+			ShowTeacherProfilePage();
+			break;
+		case IDC_TEACHER_PROF_CHANGEPASS_BTN:
+			ShowTeacherChangePassPage();
+			break;
+		case IDC_TEACHER_PROF_BACK_BTN:
+			ShowTeacherDashboardPage();
+			break;
+		case IDC_TEACHER_REQ_OPEN_SUBJ_BTN:
+		{
+			HWND subjCombo = GetDlgItem(window_, IDC_TEACHER_REQ_SUBJ_COMBO);
+			int sel = subjCombo ? static_cast<int>(SendMessageW(subjCombo, CB_GETCURSEL, 0, 0)) : -1;
+			if (sel >= 0 && sel < static_cast<int>(teacherCurrentAssignments_.size()))
 			{
-				const TeacherProfileRecord* prof = db_.FindTeacherById(currentAccount_.accountId);
-				std::wstring pInfo = L"Teacher Profile Details:\n\n";
-				pInfo += L"Username: " + currentAccount_.username + L"\n";
-				pInfo += L"Teacher ID: " + currentAccount_.accountId + L"\n";
-				if (prof)
-				{
-					pInfo += L"Name: " + prof->fullName + L"\n";
-					pInfo += L"Employee ID: " + prof->employeeId + L"\n";
-					pInfo += L"Department: " + prof->department + L"\n";
-					pInfo += L"Email: " + prof->email + L"\n";
-					pInfo += L"Specialization: " + prof->specialization + L"\n";
-					pInfo += L"Status: " + prof->status + L"\n";
-				}
-				pInfo += L"Role: Teacher\n";
-				MessageBoxW(window_, pInfo.c_str(), L"Teacher Profile", MB_ICONINFORMATION);
+				ShowTeacherStudentsPage(teacherCurrentAssignments_[sel]);
+			}
+			else
+			{
+				MessageBoxW(window_, L"Please select an assigned subject first.", L"Grade Requests", MB_ICONINFORMATION);
 			}
 			break;
+		}
 		case IDC_TEACHER_MANAGE_GRADES_BTN:
 			if (!teacherActiveAssignment_.subjectCode.empty())
 			{
@@ -1258,7 +1307,7 @@ namespace dfcamclp
 			ShowAdminApprovalPage();
 			break;
 		case IDC_TEACHER_SUBMIT_REQ_BTN:
-			HandleTeacherRequestSubmit();
+			HandleTeacherRequestPageSubmit();
 			break;
 		case IDC_ADMIN_REQ_APPROVE_BTN:
 			HandleAdminRequestDecision(true);
@@ -1388,9 +1437,13 @@ namespace dfcamclp
 		case IDC_TEACHER_ASSIGN_ADD_BTN:
 			if (hasCurrentAccount_ && currentAccount_.role == Role::Admin && !selectedTeacherId_.empty())
 			{
-				wchar_t subjBuf[64]{}, secBuf[64]{};
+				wchar_t subjBuf[64]{}, secBuf[64]{}, ayBuf[64]{}, semBuf[64]{};
 				GetDlgItemTextW(window_, IDC_TEACHER_ASSIGN_ADD_SUBJ, subjBuf, 64);
 				GetDlgItemTextW(window_, IDC_TEACHER_ASSIGN_ADD_SEC, secBuf, 64);
+				GetDlgItemTextW(window_, IDC_TEACHER_ASSIGN_ADD_AY, ayBuf, 64);
+				HWND semCombo = GetDlgItem(window_, IDC_TEACHER_ASSIGN_ADD_SEM);
+				int semSel = semCombo ? static_cast<int>(SendMessageW(semCombo, CB_GETCURSEL, 0, 0)) : 0;
+				if (semCombo && semSel >= 0) SendMessageW(semCombo, CB_GETLBTEXT, semSel, reinterpret_cast<LPARAM>(semBuf));
 				if (wcslen(subjBuf) == 0 || wcslen(secBuf) == 0)
 				{
 					MessageBoxW(window_, L"Please enter both a Subject Code and a Section.", L"Input Error", MB_ICONWARNING);
@@ -1401,8 +1454,8 @@ namespace dfcamclp
 					asg.teacherId = selectedTeacherId_;
 					asg.subjectCode = subjBuf;
 					asg.section = secBuf;
-					asg.academicYear = L"2025-2026";
-					asg.semester = L"1st Semester";
+					asg.academicYear = wcslen(ayBuf) > 0 ? ayBuf : L"2026-2027";
+					asg.semester = wcslen(semBuf) > 0 ? semBuf : L"1st Semester";
 					std::wstring err;
 					if (db_.AddTeacherAssignment(asg, err))
 					{
@@ -1415,6 +1468,48 @@ namespace dfcamclp
 					{
 						MessageBoxW(window_, err.c_str(), L"Assignment Notice", MB_ICONWARNING);
 					}
+				}
+			}
+			break;
+		case IDC_TEACHER_ASSIGN_EDIT_BTN:
+			if (hasCurrentAccount_ && currentAccount_.role == Role::Admin && !selectedTeacherId_.empty() && teacherFormAssignTable_)
+			{
+				int row = ListView_GetNextItem(teacherFormAssignTable_, -1, LVNI_SELECTED);
+				if (row < 0)
+				{
+					MessageBoxW(window_, L"Please select an assignment from the table to update.", L"Edit Assignment", MB_ICONINFORMATION);
+					break;
+				}
+				wchar_t idBuf[32]{}, subjBuf[64]{}, secBuf[64]{}, ayBuf[64]{}, semBuf[64]{};
+				ListView_GetItemText(teacherFormAssignTable_, row, 0, idBuf, 32);
+				GetDlgItemTextW(window_, IDC_TEACHER_ASSIGN_ADD_SUBJ, subjBuf, 64);
+				GetDlgItemTextW(window_, IDC_TEACHER_ASSIGN_ADD_SEC, secBuf, 64);
+				GetDlgItemTextW(window_, IDC_TEACHER_ASSIGN_ADD_AY, ayBuf, 64);
+				HWND semCombo = GetDlgItem(window_, IDC_TEACHER_ASSIGN_ADD_SEM);
+				int semSel = semCombo ? static_cast<int>(SendMessageW(semCombo, CB_GETCURSEL, 0, 0)) : 0;
+				if (semCombo && semSel >= 0) SendMessageW(semCombo, CB_GETLBTEXT, semSel, reinterpret_cast<LPARAM>(semBuf));
+				if (wcslen(subjBuf) == 0 || wcslen(secBuf) == 0)
+				{
+					MessageBoxW(window_, L"Please enter Subject Code and Section to update.", L"Input Error", MB_ICONWARNING);
+					break;
+				}
+				TeacherAssignmentRecord asg;
+				asg.assignmentId = _wtoi64(idBuf);
+				asg.teacherId = selectedTeacherId_;
+				asg.subjectCode = subjBuf;
+				asg.section = secBuf;
+				asg.academicYear = wcslen(ayBuf) > 0 ? ayBuf : L"2026-2027";
+				asg.semester = wcslen(semBuf) > 0 ? semBuf : L"1st Semester";
+				std::wstring err;
+				if (db_.UpdateTeacherAssignment(asg, err))
+				{
+					RecordActivity(currentAccount_, L"Updated Teacher Assignment", L"Teacher Management", L"Assignment ID: " + std::wstring(idBuf));
+					RefreshTeacherFormAssignments();
+					MessageBoxW(window_, L"Assignment updated successfully.", L"Updated", MB_ICONINFORMATION);
+				}
+				else
+				{
+					MessageBoxW(window_, err.c_str(), L"Assignment Error", MB_ICONWARNING);
 				}
 			}
 			break;
@@ -2251,6 +2346,27 @@ namespace dfcamclp
 						}
 					}
 				}
+				else if (activePage_ == pageTeacherForm_ && nmhdr->code == LVN_ITEMCHANGED && teacherFormAssignTable_)
+				{
+					int row = ListView_GetNextItem(teacherFormAssignTable_, -1, LVNI_SELECTED);
+					if (row >= 0)
+					{
+						wchar_t subj[64]{}, sec[64]{}, ay[64]{}, sem[64]{};
+						ListView_GetItemText(teacherFormAssignTable_, row, 1, subj, 64);
+						ListView_GetItemText(teacherFormAssignTable_, row, 2, sec, 64);
+						ListView_GetItemText(teacherFormAssignTable_, row, 3, ay, 64);
+						ListView_GetItemText(teacherFormAssignTable_, row, 4, sem, 64);
+						SetDlgItemTextW(window_, IDC_TEACHER_ASSIGN_ADD_SUBJ, subj);
+						SetDlgItemTextW(window_, IDC_TEACHER_ASSIGN_ADD_SEC, sec);
+						SetDlgItemTextW(window_, IDC_TEACHER_ASSIGN_ADD_AY, ay);
+						HWND semCombo = GetDlgItem(window_, IDC_TEACHER_ASSIGN_ADD_SEM);
+						if (semCombo)
+						{
+							int idx = static_cast<int>(SendMessageW(semCombo, CB_FINDSTRINGEXACT, static_cast<WPARAM>(-1), reinterpret_cast<LPARAM>(sem)));
+							if (idx >= 0) SendMessageW(semCombo, CB_SETCURSEL, idx, 0);
+						}
+					}
+				}
 				return 0;
 			}
 			if (nmhdr && nmhdr->idFrom == IDC_TEACHER_STUDENTS_TABLE && (nmhdr->code == LVN_ITEMCHANGED || nmhdr->code == NM_DBLCLK || nmhdr->code == NM_RETURN))
@@ -2300,13 +2416,13 @@ namespace dfcamclp
 				return reinterpret_cast<LRESULT>(GetStockObject(HOLLOW_BRUSH));
 			}
 
-			if (activePage_ == pageTeacherDashboard_ || activePage_ == pageTeacherStudents_ || activePage_ == pageTeacherChangePass_)
+			if (activePage_ == pageTeacherDashboard_ || activePage_ == pageTeacherStudents_ || activePage_ == pageTeacherChangePass_ || activePage_ == pageTeacherProfile_ || activePage_ == pageTeacherRequests_ || activePage_ == pageTeacherHistory_)
 			{
 				SetBkMode(dc, TRANSPARENT);
 				if (point.x < 230 || point.y < 85)
 				{
 					SetBkColor(dc, RGB(10, 18, 35));
-					SetTextColor(dc, (ctrlId == 9292 || ctrlId == 9202 || ctrlId == 9602 || ctrlId == 1411) ? RGB(148, 163, 184) : RGB(255, 255, 255));
+					SetTextColor(dc, (ctrlId == 9292 || ctrlId == 9202 || ctrlId == 9602 || ctrlId == 9702 || ctrlId == 9721 || ctrlId == 9751 || ctrlId == 9771 || ctrlId == 1411) ? RGB(148, 163, 184) : RGB(255, 255, 255));
 					return reinterpret_cast<LRESULT>(teacherDarkNavyBrush_);
 				}
 
@@ -2406,7 +2522,7 @@ namespace dfcamclp
 		case WM_CTLCOLOREDIT:
 		{
 			HDC dc = reinterpret_cast<HDC>(wParam);
-			if (activePage_ == pageTeacherDashboard_ || activePage_ == pageTeacherStudents_ || activePage_ == pageTeacherChangePass_)
+			if (activePage_ == pageTeacherDashboard_ || activePage_ == pageTeacherStudents_ || activePage_ == pageTeacherChangePass_ || activePage_ == pageTeacherProfile_ || activePage_ == pageTeacherRequests_ || activePage_ == pageTeacherHistory_)
 			{
 				SetBkColor(dc, RGB(20, 35, 65));
 				SetTextColor(dc, RGB(255, 255, 255));
@@ -2419,7 +2535,7 @@ namespace dfcamclp
 		case WM_CTLCOLORLISTBOX:
 		{
 			HDC dc = reinterpret_cast<HDC>(wParam);
-			if (activePage_ == pageTeacherDashboard_ || activePage_ == pageTeacherStudents_ || activePage_ == pageTeacherChangePass_)
+			if (activePage_ == pageTeacherDashboard_ || activePage_ == pageTeacherStudents_ || activePage_ == pageTeacherChangePass_ || activePage_ == pageTeacherProfile_ || activePage_ == pageTeacherRequests_ || activePage_ == pageTeacherHistory_)
 			{
 				SetBkColor(dc, RGB(20, 35, 65));
 				SetTextColor(dc, RGB(255, 255, 255));
@@ -2433,7 +2549,7 @@ namespace dfcamclp
 		{
 			PAINTSTRUCT paint{};
 			HDC dc = BeginPaint(window_, &paint);
-			if (activePage_ == pageTeacherDashboard_ || activePage_ == pageTeacherStudents_ || activePage_ == pageTeacherChangePass_)
+			if (activePage_ == pageTeacherDashboard_ || activePage_ == pageTeacherStudents_ || activePage_ == pageTeacherChangePass_ || activePage_ == pageTeacherProfile_ || activePage_ == pageTeacherRequests_ || activePage_ == pageTeacherHistory_)
 			{
 				FillRect(dc, &paint.rcPaint, teacherDarkNavyBrush_);
 			}
@@ -2450,7 +2566,7 @@ namespace dfcamclp
 				activePage_ == pageStudentRanking_ || activePage_ == pageReportCard_ || activePage_ == pageStudentReportCard_ || activePage_ == pageDigitalId_ ||
 				activePage_ == pageMyDigitalId_ || activePage_ == pageAdminPortfolio_ || activePage_ == pageStudentPortfolio_ ||
 				activePage_ == pageAchievementForm_ || activePage_ == pageActivityLogs_ ||
-				activePage_ == pageTeacherDashboard_ || activePage_ == pageTeacherStudents_ || activePage_ == pageTeacherChangePass_ || activePage_ == pageTeacherManagement_ || activePage_ == pageTeacherForm_ || activePage_ == pageAdminApproval_;
+				activePage_ == pageTeacherDashboard_ || activePage_ == pageTeacherStudents_ || activePage_ == pageTeacherChangePass_ || activePage_ == pageTeacherProfile_ || activePage_ == pageTeacherRequests_ || activePage_ == pageTeacherHistory_ || activePage_ == pageTeacherManagement_ || activePage_ == pageTeacherForm_ || activePage_ == pageAdminApproval_;
 		xform.eM11 = static_cast<FLOAT>(dashboardLayout ? contentScaleX_ : scaleX_);
 			xform.eM12 = 0;
 			xform.eM21 = 0;
@@ -2504,7 +2620,7 @@ namespace dfcamclp
 					 activePage_ == pageGrades_ || activePage_ == pageGradeForm_ || activePage_ == pageStudentGrades_ ||
 					 activePage_ == pageAnalytics_ || activePage_ == pageDigitalId_ || activePage_ == pageMyDigitalId_ ||
 					 activePage_ == pageAdminPortfolio_ || activePage_ == pageStudentPortfolio_ || activePage_ == pageAchievementForm_ || activePage_ == pageActivityLogs_ ||
-					 activePage_ == pageTeacherDashboard_ || activePage_ == pageTeacherStudents_ || activePage_ == pageTeacherChangePass_ || activePage_ == pageTeacherManagement_ || activePage_ == pageTeacherForm_ || activePage_ == pageAdminApproval_)
+					 activePage_ == pageTeacherDashboard_ || activePage_ == pageTeacherStudents_ || activePage_ == pageTeacherChangePass_ || activePage_ == pageTeacherProfile_ || activePage_ == pageTeacherRequests_ || activePage_ == pageTeacherHistory_ || activePage_ == pageTeacherManagement_ || activePage_ == pageTeacherForm_ || activePage_ == pageAdminApproval_)
 			{
 				// Navy Sidebar
 				RECT sidebar{ 0, 0, 230, paint.rcPaint.bottom };
@@ -2799,28 +2915,28 @@ namespace dfcamclp
 					MoveToEx(dc, 250, 92, nullptr);
 					LineTo(dc, 1180, 92);
 
-					// 4 Summary Cards
+					// 4 Summary Cards (evenly spaced 255..475, 490..710, 725..945, 960..1180)
 					RoundRect(dc, 255, 102, 475, 180, 12, 12);   // Assigned Subjects
-					RoundRect(dc, 485, 102, 755, 180, 12, 12);   // Total Students
-					RoundRect(dc, 765, 102, 995, 180, 12, 12);   // Current Semester
-					RoundRect(dc, 1005, 102, 1180, 180, 12, 12); // Academic Year
+					RoundRect(dc, 490, 102, 710, 180, 12, 12);   // Total Students
+					RoundRect(dc, 725, 102, 945, 180, 12, 12);   // Current Semester
+					RoundRect(dc, 960, 102, 1180, 180, 12, 12);  // Academic Year
 
-					// Colored accent icon badges on the left of each summary card
+					// Colored accent icon badges on the left of each summary card (no overlap with text)
 					auto drawAccentBadge = [&](int x, int y, COLORREF color) {
 						HBRUSH b = CreateSolidBrush(color);
 						HPEN p = CreatePen(PS_SOLID, 1, color);
 						HGDIOBJ ob = SelectObject(dc, b);
 						HGDIOBJ op = SelectObject(dc, p);
-						RoundRect(dc, x, y, x + 34, y + 48, 8, 8);
+						RoundRect(dc, x, y, x + 32, y + 48, 8, 8);
 						SelectObject(dc, ob);
 						SelectObject(dc, op);
 						DeleteObject(b);
 						DeleteObject(p);
 					};
-					drawAccentBadge(268, 117, RGB(0, 140, 255));   // Neon Blue
-					drawAccentBadge(498, 117, RGB(16, 185, 129));  // Emerald Green
-					drawAccentBadge(778, 117, RGB(147, 51, 234));  // Purple
-					drawAccentBadge(1018, 117, RGB(245, 158, 11)); // Amber
+					drawAccentBadge(267, 117, RGB(0, 140, 255));   // Neon Blue
+					drawAccentBadge(502, 117, RGB(16, 185, 129));  // Emerald Green
+					drawAccentBadge(737, 117, RGB(147, 51, 234));  // Purple
+					drawAccentBadge(972, 117, RGB(245, 158, 11));  // Amber
 
 					SelectObject(dc, teacherCardBrush_);
 					SelectObject(dc, borderPen);
@@ -2880,6 +2996,53 @@ namespace dfcamclp
 
 					// Change Password Card
 					RoundRect(dc, 255, 105, 715, 445, 12, 12);
+
+					SelectObject(dc, prevBrush);
+					SelectObject(dc, prevPen);
+					DeleteObject(borderPen);
+				}
+				else if (activePage_ == pageTeacherProfile_)
+				{
+					RECT sidebar{ 0, 0, 230, paint.rcPaint.bottom };
+					FillRect(dc, &sidebar, teacherDarkNavyBrush_);
+
+					HPEN borderPen = CreatePen(PS_SOLID, 1, RGB(30, 58, 102));
+					HGDIOBJ prevPen = SelectObject(dc, borderPen);
+					HGDIOBJ prevBrush = SelectObject(dc, teacherCardBrush_);
+
+					RoundRect(dc, 255, 98, 785, 536, 12, 12);
+					RoundRect(dc, 800, 98, 1180, 536, 12, 12);
+
+					SelectObject(dc, prevBrush);
+					SelectObject(dc, prevPen);
+					DeleteObject(borderPen);
+				}
+				else if (activePage_ == pageTeacherRequests_)
+				{
+					RECT sidebar{ 0, 0, 230, paint.rcPaint.bottom };
+					FillRect(dc, &sidebar, teacherDarkNavyBrush_);
+
+					HPEN borderPen = CreatePen(PS_SOLID, 1, RGB(30, 58, 102));
+					HGDIOBJ prevPen = SelectObject(dc, borderPen);
+					HGDIOBJ prevBrush = SelectObject(dc, teacherCardBrush_);
+
+					RoundRect(dc, 255, 98, 635, 680, 12, 12);
+					RoundRect(dc, 645, 98, 1180, 680, 12, 12);
+
+					SelectObject(dc, prevBrush);
+					SelectObject(dc, prevPen);
+					DeleteObject(borderPen);
+				}
+				else if (activePage_ == pageTeacherHistory_)
+				{
+					RECT sidebar{ 0, 0, 230, paint.rcPaint.bottom };
+					FillRect(dc, &sidebar, teacherDarkNavyBrush_);
+
+					HPEN borderPen = CreatePen(PS_SOLID, 1, RGB(30, 58, 102));
+					HGDIOBJ prevPen = SelectObject(dc, borderPen);
+					HGDIOBJ prevBrush = SelectObject(dc, teacherCardBrush_);
+
+					RoundRect(dc, 255, 98, 1180, 685, 12, 12);
 
 					SelectObject(dc, prevBrush);
 					SelectObject(dc, prevPen);
@@ -3040,7 +3203,7 @@ namespace dfcamclp
 		if (!originalRectsRecorded_)
 		{
 			// Record original positions on first resize
-			for (HWND page : { pageLogin_, pageRegister_, pageSetup_, pageDashboard_, pageRecords_, pageStudentForm_, pageGrades_, pageGradeForm_, pageStudentGrades_, pageAnalytics_, pageAttendance_, pageAttendForm_, pageStudentAttend_, pageRanking_, pageStudentRanking_, pageReportCard_, pageStudentReportCard_, pageDigitalId_, pageMyDigitalId_, pageAdminPortfolio_, pageStudentPortfolio_, pageAchievementForm_, pageActivityLogs_, pageTeacherDashboard_, pageTeacherStudents_, pageTeacherChangePass_, pageTeacherManagement_, pageTeacherForm_, pageAdminApproval_ })
+			for (HWND page : { pageLogin_, pageRegister_, pageSetup_, pageDashboard_, pageRecords_, pageStudentForm_, pageGrades_, pageGradeForm_, pageStudentGrades_, pageAnalytics_, pageAttendance_, pageAttendForm_, pageStudentAttend_, pageRanking_, pageStudentRanking_, pageReportCard_, pageStudentReportCard_, pageDigitalId_, pageMyDigitalId_, pageAdminPortfolio_, pageStudentPortfolio_, pageAchievementForm_, pageActivityLogs_, pageTeacherDashboard_, pageTeacherStudents_, pageTeacherChangePass_, pageTeacherProfile_, pageTeacherRequests_, pageTeacherHistory_, pageTeacherManagement_, pageTeacherForm_, pageAdminApproval_ })
 			{
 				if (page)
 					RecordOriginalRects(page);
@@ -3064,7 +3227,7 @@ namespace dfcamclp
 		if (contentScaleX_ < 0.5) contentScaleX_ = 0.5;
 		if (contentScaleX_ > 2.0) contentScaleX_ = 2.0;
 
-		for (HWND page : { pageLogin_, pageRegister_, pageSetup_, pageDashboard_, pageRecords_, pageStudentForm_, pageGrades_, pageGradeForm_, pageStudentGrades_, pageAnalytics_, pageAttendance_, pageAttendForm_, pageStudentAttend_, pageRanking_, pageStudentRanking_, pageReportCard_, pageStudentReportCard_, pageDigitalId_, pageMyDigitalId_, pageAdminPortfolio_, pageStudentPortfolio_, pageAchievementForm_, pageActivityLogs_, pageTeacherDashboard_, pageTeacherStudents_, pageTeacherChangePass_, pageTeacherManagement_, pageTeacherForm_, pageAdminApproval_ })
+		for (HWND page : { pageLogin_, pageRegister_, pageSetup_, pageDashboard_, pageRecords_, pageStudentForm_, pageGrades_, pageGradeForm_, pageStudentGrades_, pageAnalytics_, pageAttendance_, pageAttendForm_, pageStudentAttend_, pageRanking_, pageStudentRanking_, pageReportCard_, pageStudentReportCard_, pageDigitalId_, pageMyDigitalId_, pageAdminPortfolio_, pageStudentPortfolio_, pageAchievementForm_, pageActivityLogs_, pageTeacherDashboard_, pageTeacherStudents_, pageTeacherChangePass_, pageTeacherProfile_, pageTeacherRequests_, pageTeacherHistory_, pageTeacherManagement_, pageTeacherForm_, pageAdminApproval_ })
 		{
 			ScalePageControls(page, scaleX_, scaleY_);
 		}

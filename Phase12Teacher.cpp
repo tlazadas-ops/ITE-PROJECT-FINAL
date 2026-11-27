@@ -155,22 +155,22 @@ namespace dfcamclp
 		T_Label(window_, parent, 9291, L"Teacher Account", 980, 28, 200, 22, mediumFont_);
 		T_Label(window_, parent, 9292, L"Instructor", 980, 52, 200, 18, regularFont_);
 
-		// 4 Summary Cards (Row at y = 105, h = 76)
+		// 4 Summary Cards (Row at y = 102, h = 78; cards at 255..475, 490..710, 725..945, 960..1180)
 		// Card 1: Assigned Subjects (Blue)
-		T_Label(window_, parent, 9203, L"Assigned Subjects", 310, 142, 150, 20, regularFont_);
-		T_Label(window_, parent, 9204, L"0", 310, 114, 150, 32, titleFont_);
+		T_Label(window_, parent, 9203, L"Assigned Subjects", 308, 148, 160, 20, regularFont_);
+		T_Label(window_, parent, 9204, L"0", 308, 114, 160, 32, titleFont_);
 
 		// Card 2: Total Students (Green)
-		T_Label(window_, parent, 9205, L"Total Students", 545, 142, 150, 20, regularFont_);
-		T_Label(window_, parent, 9206, L"0", 545, 114, 150, 32, titleFont_);
+		T_Label(window_, parent, 9205, L"Total Students", 543, 148, 160, 20, regularFont_);
+		T_Label(window_, parent, 9206, L"0", 543, 114, 160, 32, titleFont_);
 
 		// Card 3: Current Semester (Purple)
-		T_Label(window_, parent, 9215, L"Current Semester", 780, 142, 150, 20, regularFont_);
-		T_Label(window_, parent, 9207, L"1st Sem", 780, 114, 150, 32, titleFont_);
+		T_Label(window_, parent, 9215, L"Current Semester", 778, 148, 160, 20, regularFont_);
+		T_Label(window_, parent, 9207, L"1st Sem", 778, 118, 160, 28, headerFont_);
 
 		// Card 4: Academic Year (Amber)
-		T_Label(window_, parent, 9216, L"Academic Year", 1015, 142, 160, 20, regularFont_);
-		T_Label(window_, parent, 9208, L"AY 2025\x2013" L"2026", 1015, 114, 160, 32, titleFont_);
+		T_Label(window_, parent, 9216, L"Academic Year", 1013, 148, 160, 20, regularFont_);
+		T_Label(window_, parent, 9208, L"2026\x2013" L"2027", 1013, 118, 160, 28, headerFont_);
 
 		// Left Panel: Assigned Subjects Card
 		T_Label(window_, parent, 9210, L"Assigned Subjects", 270, 206, 260, 26, headerFont_);
@@ -288,21 +288,108 @@ namespace dfcamclp
 		T_Button(window_, parent, IDC_TEACHER_CHANGEPASS_CANCEL, L"Back to Dashboard", 490, 380, 195, 38, regularFont_);
 	}
 
+	void Application::BuildTeacherProfilePage(HWND parent)
+	{
+		T_Label(window_, parent, 9720, L"Teacher Profile", 255, 26, 500, 38, titleFont_);
+		T_Label(window_, parent, 9721, L"View your official instructor profile, contact details, and assigned subjects.", 258, 68, 700, 24, regularFont_);
+
+		// Left Card: Profile Details
+		T_Label(window_, parent, 9722, L"Instructor Information", 275, 112, 320, 24, headerFont_);
+		T_Label(window_, parent, 9723, L"Full Name:", 275, 152, 140, 22, regularFont_);
+		T_Label(window_, parent, 9724, L"---", 425, 152, 340, 22, mediumFont_);
+		T_Label(window_, parent, 9725, L"Teacher ID:", 275, 186, 140, 22, regularFont_);
+		T_Label(window_, parent, 9726, L"---", 425, 186, 340, 22, regularFont_);
+		T_Label(window_, parent, 9727, L"Employee ID:", 275, 220, 140, 22, regularFont_);
+		T_Label(window_, parent, 9728, L"---", 425, 220, 340, 22, regularFont_);
+		T_Label(window_, parent, 9729, L"Username:", 275, 254, 140, 22, regularFont_);
+		T_Label(window_, parent, 9730, L"---", 425, 254, 340, 22, regularFont_);
+		T_Label(window_, parent, 9731, L"Department:", 275, 288, 140, 22, regularFont_);
+		T_Label(window_, parent, 9732, L"---", 425, 288, 340, 22, regularFont_);
+		T_Label(window_, parent, 9733, L"Specialization:", 275, 322, 140, 22, regularFont_);
+		T_Label(window_, parent, 9734, L"---", 425, 322, 340, 22, regularFont_);
+		T_Label(window_, parent, 9735, L"Email:", 275, 356, 140, 22, regularFont_);
+		T_Label(window_, parent, 9736, L"---", 425, 356, 340, 22, regularFont_);
+		T_Label(window_, parent, 9737, L"Contact No.:", 275, 390, 140, 22, regularFont_);
+		T_Label(window_, parent, 9738, L"---", 425, 390, 340, 22, regularFont_);
+		T_Label(window_, parent, 9739, L"Status:", 275, 424, 140, 22, regularFont_);
+		T_Label(window_, parent, 9740, L"Active", 425, 424, 200, 22, mediumFont_);
+
+		T_Button(window_, parent, IDC_TEACHER_PROF_CHANGEPASS_BTN, L"Change Password", 275, 476, 195, 38, mediumFont_);
+		T_Button(window_, parent, IDC_TEACHER_PROF_BACK_BTN, L"Back to Subjects", 485, 476, 195, 38, regularFont_);
+
+		// Right Card: Assigned Subjects Summary
+		T_Label(window_, parent, 9741, L"My Active Assignments", 815, 112, 340, 24, headerFont_);
+		T_Label(window_, parent, 9742, L"Loading assignments...", 815, 152, 345, 360, regularFont_);
+	}
+
+	void Application::BuildTeacherRequestsPage(HWND parent)
+	{
+		T_Label(window_, parent, 9750, L"Grade Requests", 255, 26, 500, 38, titleFont_);
+		T_Label(window_, parent, 9751, L"Submit new grades or grade correction requests for Admin approval.", 258, 68, 700, 24, regularFont_);
+
+		// Left Card: Submit Request Form
+		T_Label(window_, parent, 9752, L"Submit Grade Request", 275, 112, 300, 24, headerFont_);
+		T_Label(window_, parent, 9753, L"Assigned Subject & Section:", 275, 150, 300, 20, regularFont_);
+		T_Combo(window_, parent, IDC_TEACHER_REQ_SUBJ_COMBO, 275, 174, 340, regularFont_);
+
+		T_Label(window_, parent, 9754, L"Enrolled Student:", 275, 218, 300, 20, regularFont_);
+		T_Combo(window_, parent, IDC_TEACHER_REQ_STU_COMBO, 275, 242, 340, regularFont_);
+
+		T_Label(window_, parent, 9755, L"Proposed Grade (1.00 - 5.00, INC, DRP):", 275, 286, 320, 20, regularFont_);
+		T_Edit(window_, parent, IDC_TEACHER_REQ_PROPOSED_EDIT, 275, 310, 340, 32, regularFont_);
+
+		T_Label(window_, parent, 9756, L"Reason for Entry / Correction:", 275, 354, 320, 20, regularFont_);
+		T_Edit(window_, parent, IDC_TEACHER_REQ_REASON_EDIT, 275, 378, 340, 62, regularFont_);
+
+		T_Button(window_, parent, IDC_TEACHER_SUBMIT_REQ_BTN, L"Submit for Admin Approval", 275, 456, 340, 40, mediumFont_);
+		T_Button(window_, parent, IDC_TEACHER_REQ_OPEN_SUBJ_BTN, L"Open Subject Student List", 275, 508, 340, 36, regularFont_);
+
+		// Right Card: Pending Requests
+		T_Label(window_, parent, 9757, L"Pending Requests", 660, 112, 340, 24, headerFont_);
+		const wchar_t* pCols[] = { L"ID", L"Student ID", L"Subject", L"Proposed", L"Status", L"Submitted" };
+		const int pWidths[] = { 45, 95, 75, 95, 80, 110 };
+		teacherReqPendingTable_ = T_ListView(window_, parent, IDC_TEACHER_REQ_TABLE, 660, 148, 505, 515, pCols, pWidths, 6);
+		ListView_SetBkColor(teacherReqPendingTable_, RGB(13, 25, 48));
+		ListView_SetTextBkColor(teacherReqPendingTable_, RGB(13, 25, 48));
+		ListView_SetTextColor(teacherReqPendingTable_, RGB(226, 232, 240));
+	}
+
+	void Application::BuildTeacherHistoryPage(HWND parent)
+	{
+		T_Label(window_, parent, 9770, L"My Request History", 255, 26, 500, 38, titleFont_);
+		T_Label(window_, parent, 9771, L"Track all submitted grade requests and Admin approval decisions.", 258, 68, 700, 24, regularFont_);
+
+		T_Label(window_, parent, 9772, L"Filter Status:", 275, 116, 100, 22, regularFont_);
+		HWND flt = T_Combo(window_, parent, IDC_TEACHER_HIST_FILTER, 375, 112, 180, regularFont_);
+		SendMessageW(flt, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"All"));
+		SendMessageW(flt, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Pending"));
+		SendMessageW(flt, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Approved"));
+		SendMessageW(flt, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Rejected"));
+		SendMessageW(flt, CB_SETCURSEL, 0, 0);
+
+		const wchar_t* hCols[] = { L"Req ID", L"Student ID", L"Subject", L"Type", L"Original", L"Proposed", L"Status", L"Admin Remarks", L"Submitted" };
+		const int hWidths[] = { 55, 85, 75, 95, 85, 85, 80, 195, 125 };
+		teacherHistoryTable_ = T_ListView(window_, parent, IDC_TEACHER_HIST_TABLE, 270, 152, 895, 515, hCols, hWidths, 9);
+		ListView_SetBkColor(teacherHistoryTable_, RGB(13, 25, 48));
+		ListView_SetTextBkColor(teacherHistoryTable_, RGB(13, 25, 48));
+		ListView_SetTextColor(teacherHistoryTable_, RGB(226, 232, 240));
+	}
+
 	void Application::BuildTeacherManagementPage(HWND parent)
 	{
 		T_Label(window_, parent, 9301, L"Teacher Account Management", 255, 28, 600, 38, titleFont_);
-		T_Label(window_, parent, 9302, L"Create teacher accounts, view profiles, edit details, and manage assignments.", 260, 72, 700, 24, regularFont_);
+		T_Label(window_, parent, 9302, L"Create teacher accounts, edit details, and manage subject/section assignments.", 260, 72, 750, 24, regularFont_);
 
-		const wchar_t* tCols[] = { L"Teacher ID", L"Full Name", L"Email", L"Department", L"Status" };
-		const int tWidths[] = { 100, 180, 180, 130, 80 };
-		teacherListTable_ = T_ListView(window_, parent, IDC_TEACHER_LIST_TABLE, 260, 115, 680, 540, tCols, tWidths, 5);
+		const wchar_t* tCols[] = { L"Teacher ID", L"Full Name", L"Email", L"Department", L"Assigned Subjects & Sections", L"Status" };
+		const int tWidths[] = { 85, 150, 165, 110, 185, 70 };
+		teacherListTable_ = T_ListView(window_, parent, IDC_TEACHER_LIST_TABLE, 260, 115, 770, 540, tCols, tWidths, 6);
 
 		// Action Buttons on Right
-		T_Button(window_, parent, IDC_TEACHER_VIEW_BTN, L"View Teacher Profile", 960, 115, 200, 36, mediumFont_);
-		T_Button(window_, parent, IDC_TEACHER_EDIT_BTN, L"Edit Teacher Info", 960, 160, 200, 36, regularFont_);
-		T_Button(window_, parent, IDC_TEACHER_STATUS_TOGGLE, L"Activate / Deactivate", 960, 205, 200, 36, regularFont_);
-		T_Button(window_, parent, IDC_TEACHER_RESET_PASS_BTN, L"Reset Password", 960, 250, 200, 36, regularFont_);
-		T_Button(window_, parent, IDC_TEACHER_ADD_BTN, L"Add New Teacher", 960, 295, 200, 36, regularFont_);
+		T_Button(window_, parent, IDC_TEACHER_VIEW_BTN, L"View Teacher Profile", 1042, 115, 145, 36, mediumFont_);
+		T_Button(window_, parent, IDC_TEACHER_EDIT_BTN, L"Edit / Assign Subjects", 1042, 160, 145, 36, regularFont_);
+		T_Button(window_, parent, IDC_TEACHER_STATUS_TOGGLE, L"Activate / Deactivate", 1042, 205, 145, 36, regularFont_);
+		T_Button(window_, parent, IDC_TEACHER_RESET_PASS_BTN, L"Reset Password", 1042, 250, 145, 36, regularFont_);
+		T_Button(window_, parent, IDC_TEACHER_ADD_BTN, L"Add New Teacher", 1042, 295, 145, 36, regularFont_);
 	}
 
 	void Application::BuildTeacherFormPage(HWND parent)
@@ -347,14 +434,26 @@ namespace dfcamclp
 		// Right Column: Assigned Subjects & Sections
 		T_Label(window_, parent, 9520, L"Assigned Subjects & Sections", 760, 115, 400, 24, headerFont_);
 		const wchar_t* asgCols[] = { L"ID", L"Subject", L"Section", L"Academic Year", L"Sem" };
-		const int asgWidths[] = { 45, 95, 80, 100, 80 };
-		teacherFormAssignTable_ = T_ListView(window_, parent, IDC_TEACHER_ASSIGN_TABLE, 760, 145, 410, 310, asgCols, asgWidths, 5);
+		const int asgWidths[] = { 45, 95, 80, 100, 85 };
+		teacherFormAssignTable_ = T_ListView(window_, parent, IDC_TEACHER_ASSIGN_TABLE, 760, 145, 415, 285, asgCols, asgWidths, 5);
 
-		T_Label(window_, parent, 9521, L"Add Class Assignment:", 760, 468, 200, 20, regularFont_);
-		T_Edit(window_, parent, IDC_TEACHER_ASSIGN_ADD_SUBJ, 760, 492, 110, 32, regularFont_);
-		T_Edit(window_, parent, IDC_TEACHER_ASSIGN_ADD_SEC, 880, 492, 100, 32, regularFont_);
-		T_Button(window_, parent, IDC_TEACHER_ASSIGN_ADD_BTN, L"Add Assignment", 990, 492, 130, 32, regularFont_);
-		T_Button(window_, parent, IDC_TEACHER_ASSIGN_DEL_BTN, L"Remove Selected", 760, 532, 160, 32, regularFont_);
+		T_Label(window_, parent, 9521, L"Subject Code", 760, 442, 105, 18, regularFont_);
+		T_Edit(window_, parent, IDC_TEACHER_ASSIGN_ADD_SUBJ, 760, 462, 105, 30, regularFont_);
+		T_Label(window_, parent, 9522, L"Section", 875, 442, 90, 18, regularFont_);
+		T_Edit(window_, parent, IDC_TEACHER_ASSIGN_ADD_SEC, 875, 462, 90, 30, regularFont_);
+		T_Label(window_, parent, 9523, L"Academic Year", 975, 442, 100, 18, regularFont_);
+		HWND ayEdit = T_Edit(window_, parent, IDC_TEACHER_ASSIGN_ADD_AY, 975, 462, 100, 30, regularFont_);
+		SetWindowTextW(ayEdit, L"2026-2027");
+		T_Label(window_, parent, 9524, L"Semester", 1085, 442, 90, 18, regularFont_);
+		HWND semCombo = T_Combo(window_, parent, IDC_TEACHER_ASSIGN_ADD_SEM, 1085, 462, 95, regularFont_);
+		SendMessageW(semCombo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"1st Semester"));
+		SendMessageW(semCombo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"2nd Semester"));
+		SendMessageW(semCombo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Summer"));
+		SendMessageW(semCombo, CB_SETCURSEL, 0, 0);
+
+		T_Button(window_, parent, IDC_TEACHER_ASSIGN_ADD_BTN, L"Add Assignment", 760, 502, 130, 34, regularFont_);
+		T_Button(window_, parent, IDC_TEACHER_ASSIGN_EDIT_BTN, L"Update Selected", 900, 502, 135, 34, regularFont_);
+		T_Button(window_, parent, IDC_TEACHER_ASSIGN_DEL_BTN, L"Remove Selected", 1045, 502, 135, 34, regularFont_);
 	}
 
 	void Application::BuildAdminApprovalPage(HWND parent)
@@ -446,6 +545,170 @@ namespace dfcamclp
 		RecordActivity(currentAccount_, L"Changed Password", L"Teacher Portal", L"Teacher updated their own account password");
 		MessageBoxW(window_, L"Your password has been updated successfully.", L"Password Updated", MB_ICONINFORMATION);
 		ShowTeacherDashboardPage();
+	}
+
+	void Application::ShowTeacherProfilePage()
+	{
+		if (!hasCurrentAccount_ || currentAccount_.role != Role::Teacher) return;
+		ShowPage(pageTeacherProfile_);
+
+		const TeacherProfileRecord* prof = db_.FindTeacherById(currentAccount_.accountId);
+		std::wstring tName = prof && !prof->fullName.empty() ? prof->fullName : currentAccount_.username;
+		SetDlgItemTextW(window_, 9724, tName.c_str());
+		SetDlgItemTextW(window_, 9726, currentAccount_.accountId.c_str());
+		SetDlgItemTextW(window_, 9728, (prof && !prof->employeeId.empty()) ? prof->employeeId.c_str() : L"Not set");
+		SetDlgItemTextW(window_, 9730, currentAccount_.username.c_str());
+		SetDlgItemTextW(window_, 9732, (prof && !prof->department.empty()) ? prof->department.c_str() : L"Not set");
+		SetDlgItemTextW(window_, 9734, (prof && !prof->specialization.empty()) ? prof->specialization.c_str() : L"Not set");
+		SetDlgItemTextW(window_, 9736, (prof && !prof->email.empty()) ? prof->email.c_str() : L"Not set");
+		SetDlgItemTextW(window_, 9738, (prof && !prof->contactNumber.empty()) ? prof->contactNumber.c_str() : L"Not set");
+		SetDlgItemTextW(window_, 9740, (prof && !prof->status.empty()) ? prof->status.c_str() : L"Active");
+
+		auto assigns = db_.GetTeacherAssignments(currentAccount_.accountId);
+		std::wstring assignSummary;
+		if (assigns.empty())
+		{
+			assignSummary = L"No subjects assigned yet.\nContact an Administrator to assign subjects and sections.";
+		}
+		else
+		{
+			for (const auto& a : assigns)
+			{
+				assignSummary += L"\x2022 " + a.subjectCode + L" - " + LookupSubjectName(db_, a.subjectCode)
+					+ L"\n   Section: " + a.section + L"  |  " + a.semester + L" (" + a.academicYear + L")\n\n";
+			}
+		}
+		SetDlgItemTextW(window_, 9742, assignSummary.c_str());
+	}
+
+	void Application::ShowTeacherRequestsPage()
+	{
+		if (!hasCurrentAccount_ || currentAccount_.role != Role::Teacher) return;
+		ShowPage(pageTeacherRequests_);
+
+		teacherCurrentAssignments_ = db_.GetTeacherAssignments(currentAccount_.accountId);
+		HWND subjCombo = GetDlgItem(window_, IDC_TEACHER_REQ_SUBJ_COMBO);
+		SendMessageW(subjCombo, CB_RESETCONTENT, 0, 0);
+		for (const auto& a : teacherCurrentAssignments_)
+		{
+			std::wstring label = a.subjectCode + L" - " + LookupSubjectName(db_, a.subjectCode) + L" (Sec " + a.section + L")";
+			SendMessageW(subjCombo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(label.c_str()));
+		}
+		if (!teacherCurrentAssignments_.empty())
+		{
+			SendMessageW(subjCombo, CB_SETCURSEL, 0, 0);
+		}
+		PopulateTeacherRequestStudents();
+
+		if (teacherReqPendingTable_)
+		{
+			ListView_DeleteAllItems(teacherReqPendingTable_);
+			auto reqs = db_.GetTeacherRequests(currentAccount_.accountId, L"Pending");
+			for (int i = 0; i < static_cast<int>(reqs.size()); ++i)
+			{
+				const auto& r = reqs[i];
+				std::wstring idStr = std::to_wstring(r.requestId);
+				LVITEMW item{}; item.mask = LVIF_TEXT; item.iItem = i; item.pszText = idStr.data();
+				ListView_InsertItem(teacherReqPendingTable_, &item);
+				ListView_SetItemText(teacherReqPendingTable_, i, 1, const_cast<LPWSTR>(r.studentId.c_str()));
+				ListView_SetItemText(teacherReqPendingTable_, i, 2, const_cast<LPWSTR>(r.subjectCode.c_str()));
+				ListView_SetItemText(teacherReqPendingTable_, i, 3, const_cast<LPWSTR>(r.proposedValues.c_str()));
+				ListView_SetItemText(teacherReqPendingTable_, i, 4, const_cast<LPWSTR>(r.status.c_str()));
+				ListView_SetItemText(teacherReqPendingTable_, i, 5, const_cast<LPWSTR>(r.submittedAt.c_str()));
+			}
+		}
+	}
+
+	void Application::PopulateTeacherRequestStudents()
+	{
+		HWND subjCombo = GetDlgItem(window_, IDC_TEACHER_REQ_SUBJ_COMBO);
+		HWND stuCombo = GetDlgItem(window_, IDC_TEACHER_REQ_STU_COMBO);
+		if (!subjCombo || !stuCombo) return;
+		SendMessageW(stuCombo, CB_RESETCONTENT, 0, 0);
+		int sel = static_cast<int>(SendMessageW(subjCombo, CB_GETCURSEL, 0, 0));
+		if (sel < 0 || sel >= static_cast<int>(teacherCurrentAssignments_.size())) return;
+		std::wstring normSec = NormalizeSection(teacherCurrentAssignments_[sel].section);
+		for (const auto& s : db_.LoadAll())
+		{
+			if (NormalizeSection(s.section) == normSec)
+			{
+				std::wstring entry = s.studentId + L" - " + s.fullName;
+				SendMessageW(stuCombo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(entry.c_str()));
+			}
+		}
+		if (SendMessageW(stuCombo, CB_GETCOUNT, 0, 0) > 0) SendMessageW(stuCombo, CB_SETCURSEL, 0, 0);
+	}
+
+	void Application::HandleTeacherRequestPageSubmit()
+	{
+		if (!hasCurrentAccount_ || currentAccount_.role != Role::Teacher) return;
+		HWND subjCombo = GetDlgItem(window_, IDC_TEACHER_REQ_SUBJ_COMBO);
+		HWND stuCombo = GetDlgItem(window_, IDC_TEACHER_REQ_STU_COMBO);
+		int subjIdx = static_cast<int>(SendMessageW(subjCombo, CB_GETCURSEL, 0, 0));
+		int stuIdx = static_cast<int>(SendMessageW(stuCombo, CB_GETCURSEL, 0, 0));
+		if (subjIdx < 0 || subjIdx >= static_cast<int>(teacherCurrentAssignments_.size()) || stuIdx < 0)
+		{
+			MessageBoxW(window_, L"Please select an assigned subject and an enrolled student.", L"Grade Request", MB_ICONWARNING);
+			return;
+		}
+		wchar_t stuText[256]{};
+		SendMessageW(stuCombo, CB_GETLBTEXT, stuIdx, reinterpret_cast<LPARAM>(stuText));
+		std::wstring sLine = stuText;
+		size_t dash = sLine.find(L" - ");
+		std::wstring stuId = (dash != std::wstring::npos) ? sLine.substr(0, dash) : sLine;
+		teacherActiveAssignment_ = teacherCurrentAssignments_[subjIdx];
+		teacherSelectedStudentId_ = stuId;
+
+		wchar_t propBuf[128]{}, reasonBuf[256]{};
+		GetDlgItemTextW(window_, IDC_TEACHER_REQ_PROPOSED_EDIT, propBuf, 128);
+		GetDlgItemTextW(window_, IDC_TEACHER_REQ_REASON_EDIT, reasonBuf, 256);
+		SetDlgItemTextW(window_, IDC_TEACHER_STUDENT_PROPOSED_GRADE, propBuf);
+		SetDlgItemTextW(window_, IDC_TEACHER_STUDENT_REASON, reasonBuf);
+		if (!HandleTeacherGradeRequestSubmitFromEnrolled()) return;
+		SetDlgItemTextW(window_, IDC_TEACHER_REQ_PROPOSED_EDIT, L"");
+		SetDlgItemTextW(window_, IDC_TEACHER_REQ_REASON_EDIT, L"");
+		ShowTeacherRequestsPage();
+	}
+
+	void Application::ShowTeacherHistoryPage()
+	{
+		if (!hasCurrentAccount_ || currentAccount_.role != Role::Teacher) return;
+		ShowPage(pageTeacherHistory_);
+		RefreshTeacherHistoryPage();
+	}
+
+	void Application::RefreshTeacherHistoryPage()
+	{
+		if (!teacherHistoryTable_ || !hasCurrentAccount_ || currentAccount_.role != Role::Teacher) return;
+		ListView_DeleteAllItems(teacherHistoryTable_);
+		HWND flt = GetDlgItem(window_, IDC_TEACHER_HIST_FILTER);
+		std::wstring statusFilter;
+		if (flt)
+		{
+			int sel = static_cast<int>(SendMessageW(flt, CB_GETCURSEL, 0, 0));
+			if (sel > 0)
+			{
+				wchar_t buf[64]{};
+				SendMessageW(flt, CB_GETLBTEXT, sel, reinterpret_cast<LPARAM>(buf));
+				statusFilter = buf;
+			}
+		}
+		auto reqs = db_.GetTeacherRequests(currentAccount_.accountId, statusFilter);
+		for (int i = 0; i < static_cast<int>(reqs.size()); ++i)
+		{
+			const auto& r = reqs[i];
+			std::wstring idStr = std::to_wstring(r.requestId);
+			LVITEMW item{}; item.mask = LVIF_TEXT; item.iItem = i; item.pszText = idStr.data();
+			ListView_InsertItem(teacherHistoryTable_, &item);
+			ListView_SetItemText(teacherHistoryTable_, i, 1, const_cast<LPWSTR>(r.studentId.c_str()));
+			ListView_SetItemText(teacherHistoryTable_, i, 2, const_cast<LPWSTR>(r.subjectCode.c_str()));
+			ListView_SetItemText(teacherHistoryTable_, i, 3, const_cast<LPWSTR>(r.requestType.c_str()));
+			ListView_SetItemText(teacherHistoryTable_, i, 4, const_cast<LPWSTR>(r.originalValues.c_str()));
+			ListView_SetItemText(teacherHistoryTable_, i, 5, const_cast<LPWSTR>(r.proposedValues.c_str()));
+			ListView_SetItemText(teacherHistoryTable_, i, 6, const_cast<LPWSTR>(r.status.c_str()));
+			ListView_SetItemText(teacherHistoryTable_, i, 7, const_cast<LPWSTR>(r.adminRemarks.c_str()));
+			ListView_SetItemText(teacherHistoryTable_, i, 8, const_cast<LPWSTR>(r.submittedAt.c_str()));
+		}
 	}
 
 	void Application::ShowTeacherStudentsPage(const TeacherAssignmentRecord& assignment)
@@ -600,7 +863,7 @@ namespace dfcamclp
 
 		std::set<std::wstring> uniqueStudents;
 		std::wstring displaySem = L"1st Sem";
-		std::wstring displayAY = L"AY 2025\x2013" L"2026";
+		std::wstring displayAY = L"2026\x2013" L"2027";
 		int firstMatchIndex = -1;
 		int rowIdx = 0;
 
@@ -610,7 +873,11 @@ namespace dfcamclp
 			if (i == 0)
 			{
 				if (!a.semester.empty()) displaySem = a.semester;
-				if (!a.academicYear.empty()) displayAY = L"AY " + a.academicYear;
+				if (!a.academicYear.empty())
+				{
+					displayAY = a.academicYear;
+					for (auto& ch : displayAY) if (ch == L'-') ch = L'\x2013';
+				}
 			}
 
 			std::wstring subjName = LookupSubjectName(db_, a.subjectCode);
@@ -746,13 +1013,13 @@ namespace dfcamclp
 		}
 	}
 
-	void Application::HandleTeacherGradeRequestSubmitFromEnrolled()
+	bool Application::HandleTeacherGradeRequestSubmitFromEnrolled()
 	{
-		if (!hasCurrentAccount_ || currentAccount_.role != Role::Teacher) return;
+		if (!hasCurrentAccount_ || currentAccount_.role != Role::Teacher) return false;
 		if (teacherSelectedStudentId_.empty())
 		{
 			MessageBoxW(window_, L"Please select a student from the table first.", L"Select Student", MB_ICONWARNING);
-			return;
+			return false;
 		}
 
 		wchar_t propBuf[128]{}, reasonBuf[256]{};
@@ -765,7 +1032,7 @@ namespace dfcamclp
 		if (proposed.empty() || reason.empty())
 		{
 			MessageBoxW(window_, L"Please enter both a Proposed Grade and a Reason for the request.", L"Validation Notice", MB_ICONWARNING);
-			return;
+			return false;
 		}
 
 		// Validate proposed grade format (number 1.0 - 5.0 or INC/DRP)
@@ -775,7 +1042,7 @@ namespace dfcamclp
 			if (val < 1.0 || val > 5.0)
 			{
 				MessageBoxW(window_, L"Philippine grading scale is between 1.00 (Highest) and 5.00 (Failed).", L"Grading Scale Warning", MB_ICONWARNING);
-				return;
+				return false;
 			}
 		}
 		catch (...)
@@ -783,7 +1050,7 @@ namespace dfcamclp
 			if (proposed != L"INC" && proposed != L"DRP" && proposed != L"Inc" && proposed != L"Drp")
 			{
 				MessageBoxW(window_, L"Please enter a valid numeric grade (e.g. 1.25, 1.50, 1.75, 2.00) or INC/DRP.", L"Invalid Grade", MB_ICONWARNING);
-				return;
+				return false;
 			}
 		}
 
@@ -819,7 +1086,7 @@ namespace dfcamclp
 		if (!db_.AddTeacherRequest(req, err))
 		{
 			MessageBoxW(window_, err.c_str(), L"Submission Error", MB_ICONERROR);
-			return;
+			return false;
 		}
 
 		RecordActivity(currentAccount_, L"Submitted Grade Request", L"Teacher Portal",
@@ -839,6 +1106,7 @@ namespace dfcamclp
 		SetDlgItemTextW(window_, 9628, L"Request submitted! Status: PENDING");
 
 		RefreshTeacherEnrolledStudents();
+		return true;
 	}
 
 	void Application::RefreshTeacherManagement()
@@ -850,13 +1118,23 @@ namespace dfcamclp
 		for (size_t i = 0; i < teachers.size(); ++i)
 		{
 			const auto& t = teachers[i];
+			auto assigns = db_.GetTeacherAssignments(t.teacherId);
+			std::wstring assignSummary;
+			for (size_t j = 0; j < assigns.size(); ++j)
+			{
+				if (j > 0) assignSummary += L", ";
+				assignSummary += assigns[j].subjectCode + L" (" + assigns[j].section + L")";
+			}
+			if (assignSummary.empty()) assignSummary = L"None";
+
 			LVITEMW item{}; item.mask = LVIF_TEXT; item.iItem = static_cast<int>(i);
 			item.pszText = const_cast<LPWSTR>(t.teacherId.c_str());
 			ListView_InsertItem(teacherListTable_, &item);
 			ListView_SetItemText(teacherListTable_, static_cast<int>(i), 1, const_cast<LPWSTR>(t.fullName.c_str()));
 			ListView_SetItemText(teacherListTable_, static_cast<int>(i), 2, const_cast<LPWSTR>(t.email.c_str()));
 			ListView_SetItemText(teacherListTable_, static_cast<int>(i), 3, const_cast<LPWSTR>(t.department.c_str()));
-			ListView_SetItemText(teacherListTable_, static_cast<int>(i), 4, const_cast<LPWSTR>(t.status.c_str()));
+			ListView_SetItemText(teacherListTable_, static_cast<int>(i), 4, const_cast<LPWSTR>(assignSummary.c_str()));
+			ListView_SetItemText(teacherListTable_, static_cast<int>(i), 5, const_cast<LPWSTR>(t.status.c_str()));
 		}
 	}
 

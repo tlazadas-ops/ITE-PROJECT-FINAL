@@ -75,10 +75,10 @@ namespace dfcamclp
 		AL_Label(window_, parent, 11023, L"Search activity", 485, 68, 180, 18, regularFont_);
 		activityActionSearch_ = AL_Edit(window_, parent, IDC_ACTIVITY_ACTION_SEARCH, 485, 88, 240, 30, regularFont_);
 		AL_Label(window_, parent, 11024, L"Role", 735, 68, 80, 18, regularFont_);
-		activityRoleFilter_ = AL_Combo(window_, parent, IDC_ACTIVITY_ROLE_FILTER, 735, 88, 105, regularFont_, { L"All", L"Admin", L"Student" });
+		activityRoleFilter_ = AL_Combo(window_, parent, IDC_ACTIVITY_ROLE_FILTER, 735, 88, 105, regularFont_, { L"All", L"Admin", L"Teacher", L"Student" });
 		AL_Label(window_, parent, 11025, L"Module", 850, 68, 120, 18, regularFont_);
 		activityModuleFilter_ = AL_Combo(window_, parent, IDC_ACTIVITY_MODULE_FILTER, 850, 88, 145, regularFont_,
-			{ L"All", L"Account", L"Student Records", L"Grades", L"Attendance", L"Digital Student ID", L"Portfolio" });
+			{ L"All", L"Account", L"Student Records", L"Grades", L"Attendance", L"Digital Student ID", L"Portfolio", L"Teacher Management", L"Teacher Portal", L"Approval Requests" });
 		AL_Label(window_, parent, 11026, L"Sort", 1005, 68, 70, 18, regularFont_);
 		activitySort_ = AL_Combo(window_, parent, IDC_ACTIVITY_SORT, 1005, 88, 145, regularFont_, { L"Newest first", L"Oldest first" });
 		AL_Label(window_, parent, 11027, L"From (YYYY-MM-DD)", 260, 128, 180, 18, regularFont_);
@@ -118,11 +118,12 @@ namespace dfcamclp
 			MessageBoxW(window_, L"Enter dates in YYYY-MM-DD format, or leave them blank.", L"Activity Log Filter", MB_ICONWARNING);
 			return;
 		}
+		std::wstring roleFilter = AL_ComboText(window_, IDC_ACTIVITY_ROLE_FILTER);
 		std::wstring queryError;
 		activityLogRows_ = db_.SearchActivityLogs(
 			AL_ControlText(window_, IDC_ACTIVITY_USER_SEARCH),
 			AL_ControlText(window_, IDC_ACTIVITY_ACTION_SEARCH),
-			AL_ComboText(window_, IDC_ACTIVITY_ROLE_FILTER),
+			L"",
 			AL_ComboText(window_, IDC_ACTIVITY_MODULE_FILTER),
 			dateFrom, dateTo, AL_ComboText(window_, IDC_ACTIVITY_SORT) != L"Oldest first", queryError);
 		ListView_DeleteAllItems(activityLogsTable_);
@@ -133,6 +134,32 @@ namespace dfcamclp
 			MessageBoxW(window_, queryError.c_str(), L"Activity Logs", MB_ICONERROR);
 			return;
 		}
+		// Resolve true role from authenticated account store / teacher profiles for legacy logs
+		std::vector<ActivityLogRecord> filteredRows;
+		filteredRows.reserve(activityLogRows_.size());
+		for (auto& log : activityLogRows_)
+		{
+			if (db_.FindTeacherById(log.accountId) != nullptr)
+			{
+				log.role = L"Teacher";
+			}
+			else
+			{
+				for (const auto& acc : store_.Accounts())
+				{
+					if (acc.accountId == log.accountId)
+					{
+						log.role = acc.role == Role::Admin ? L"Admin" : acc.role == Role::Teacher ? L"Teacher" : L"Student";
+						break;
+					}
+				}
+			}
+			if (roleFilter.empty() || log.role == roleFilter)
+			{
+				filteredRows.push_back(log);
+			}
+		}
+		activityLogRows_.swap(filteredRows);
 		SetWindowTextW(activityDetailAccount_, L"Account: —"); SetWindowTextW(activityDetailAction_, L"Action: —");
 		SetWindowTextW(activityDetailModule_, L"Module: —"); SetWindowTextW(activityDetailTime_, L"Date / Time: —"); SetWindowTextW(activityDetailText_, L"Details: —");
 		for (int row = 0; row < static_cast<int>(activityLogRows_.size()); ++row)
@@ -169,7 +196,7 @@ namespace dfcamclp
 		ActivityLogRecord log;
 		log.accountId = actor.accountId;
 		log.username = actor.username;
-		log.role = actor.role == Role::Admin ? L"Admin" : L"Student";
+		log.role = actor.role == Role::Admin ? L"Admin" : actor.role == Role::Teacher ? L"Teacher" : L"Student";
 		log.action = action; log.module = module; log.details = details;
 		std::wstring error;
 		if (!db_.AddActivityLog(log, error))
