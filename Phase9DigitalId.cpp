@@ -7,6 +7,9 @@
 #include <gdiplus.h>
 #include <shellapi.h>
 #include <algorithm>
+#include <cstdarg>
+#include <cstddef>
+#include <cstdio>
 #include <cwctype>
 #include <memory>
 #include <string>
@@ -23,60 +26,151 @@ namespace dfcamclp
 {
 	namespace
 	{
-		constexpr wchar_t ID_PICTURE_CLASS[] = L"DFCAMCLP_DIGITAL_ID_PREVIEW";
-		constexpr UINT ID_PICTURE_SET_BITMAP = WM_APP + 0x2A1;
-		LRESULT CALLBACK ID_PictureProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
+		constexpr wchar_t ID_PREVIEW_BITMAP_PROP[] = L"DFCAMCLP_PREVIEW_BITMAP";
+		constexpr UINT_PTR ID_PREVIEW_SUBCLASS_ADMIN = 0x9A01;
+		constexpr UINT_PTR ID_PREVIEW_SUBCLASS_STUDENT = 0x9A02;
+
+		void ID_Log(const wchar_t* format, ...)
 		{
-			if (message == ID_PICTURE_SET_BITMAP)
+			wchar_t message[1800]{};
+			va_list args; va_start(args, format);
+			_vsnwprintf_s(message, _countof(message), _TRUNCATE, format, args);
+			va_end(args);
+			wchar_t modulePath[MAX_PATH]{};
+			DWORD pathLength = GetModuleFileNameW(nullptr, modulePath, _countof(modulePath));
+			if (!pathLength || pathLength >= _countof(modulePath))
 			{
-				HANDLE previous = GetPropW(hwnd, L"DFCAMCLP_PREVIEW_BITMAP");
-				if (lParam) SetPropW(hwnd, L"DFCAMCLP_PREVIEW_BITMAP", reinterpret_cast<HANDLE>(lParam));
-				else RemovePropW(hwnd, L"DFCAMCLP_PREVIEW_BITMAP");
-				InvalidateRect(hwnd, nullptr, TRUE);
-				return reinterpret_cast<LRESULT>(previous);
+				OutputDebugStringW(L"Digital ID log: GetModuleFileNameW failed or truncated the path.\n");
+				return;
 			}
-			if (message == WM_ERASEBKGND) return 1;
+			wchar_t* slash = wcsrchr(modulePath, L'\\');
+			if (!slash) slash = wcsrchr(modulePath, L'/');
+			if (!slash) return;
+			slash[1] = L'\0';
+			if (wcscat_s(modulePath, L"DigitalID_Rendering_Log.txt") != 0) return;
+
+			HANDLE file = CreateFileW(modulePath, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE,
+				nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+			if (file == INVALID_HANDLE_VALUE)
+			{
+				wchar_t failure[256]{};
+				swprintf_s(failure, L"Digital ID log: CreateFileW failed, error=%lu.\n", GetLastError());
+				OutputDebugStringW(failure);
+				return;
+			}
+			LARGE_INTEGER fileSize{};
+			if (!GetFileSizeEx(file, &fileSize))
+				OutputDebugStringW(L"Digital ID log: GetFileSizeEx failed.\n");
+			else if (fileSize.QuadPart == 0)
+			{
+				const char bom[] = { static_cast<char>(0xEF), static_cast<char>(0xBB), static_cast<char>(0xBF) };
+				DWORD written = 0;
+				if (!WriteFile(file, bom, sizeof(bom), &written, nullptr) || written != sizeof(bom))
+					OutputDebugStringW(L"Digital ID log: could not write UTF-8 BOM.\n");
+			}
+			wchar_t line[1900]{};
+			swprintf_s(line, L"[%lu] %s\r\n", GetCurrentThreadId(), message);
+			char utf8[6000]{};
+			int byteCount = WideCharToMultiByte(CP_UTF8, 0, line, -1, utf8, static_cast<int>(_countof(utf8)), nullptr, nullptr);
+			if (byteCount > 1)
+			{
+				DWORD written = 0;
+				if (!WriteFile(file, utf8, static_cast<DWORD>(byteCount - 1), &written, nullptr) || written != static_cast<DWORD>(byteCount - 1))
+					OutputDebugStringW(L"Digital ID log: WriteFile failed or wrote a short record.\n");
+			}
+			CloseHandle(file);
+		}
+
+		LRESULT CALLBACK ID_PictureProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam,
+			UINT_PTR subclassId, DWORD_PTR refData)
+		{
+			UNREFERENCED_PARAMETER(refData);
 			if (message == WM_PAINT)
 			{
-				PAINTSTRUCT paint{};
-				HDC dc = BeginPaint(hwnd, &paint);
-				RECT client{}; GetClientRect(hwnd, &client);
-				HBRUSH background = CreateSolidBrush(RGB(245, 247, 251));
-				FillRect(dc, &client, background); DeleteObject(background);
-				HBITMAP bitmap = reinterpret_cast<HBITMAP>(GetPropW(hwnd, L"DFCAMCLP_PREVIEW_BITMAP"));
+				SetLastError(ERROR_SUCCESS);
+				HANDLE rawBitmap = GetPropW(hwnd, ID_PREVIEW_BITMAP_PROP);
+				DWORD propError = GetLastError();
 				BITMAP info{};
-				if (bitmap && GetObjectW(bitmap, sizeof(info), &info) == sizeof(info) && info.bmWidth > 0 && info.bmHeight > 0)
-				{
-					HDC memDc = CreateCompatibleDC(dc);
-					if (memDc)
-					{
-						HGDIOBJ oldBmp = SelectObject(memDc, bitmap);
-						SetStretchBltMode(dc, HALFTONE);
-						SetBrushOrgEx(dc, 0, 0, nullptr);
-						StretchBlt(dc, 0, 0, client.right, client.bottom, memDc, 0, 0, info.bmWidth, info.bmHeight, SRCCOPY);
-						SelectObject(memDc, oldBmp);
-						DeleteDC(memDc);
-					}
-				}
-				else
-				{
-					SetBkMode(dc, TRANSPARENT);
-					SetTextColor(dc, RGB(100, 116, 139));
-					DrawTextW(dc, L"Select a student from the list to preview their Digital Student ID.", -1,
-						&client, DT_CENTER | DT_VCENTER | DT_WORDBREAK);
-				}
-				EndPaint(hwnd, &paint);
-				return 0;
+				SetLastError(ERROR_SUCCESS);
+				int objectResult = rawBitmap ? GetObjectW(rawBitmap, sizeof(info), &info) : 0;
+				DWORD objectError = GetLastError();
+				ID_Log(L"ID_PictureProc WM_PAINT: HWND=%p subclass=%llu bitmap=%p GetObjectW=%d error=%lu dimensions=%ldx%ld; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=%lu",
+					hwnd, static_cast<unsigned long long>(subclassId), rawBitmap, objectResult, objectError,
+					info.bmWidth, info.bmHeight, propError);
+				LRESULT result = DefSubclassProc(hwnd, message, wParam, lParam);
+				ID_Log(L"ID_PictureProc WM_PAINT complete: HWND=%p DefSubclassProc result=%lld", hwnd, static_cast<long long>(result));
+				return result;
 			}
 			if (message == WM_NCDESTROY)
-				RemovePropW(hwnd, L"DFCAMCLP_PREVIEW_BITMAP");
-			return DefWindowProcW(hwnd, message, wParam, lParam);
+			{
+				RemovePropW(hwnd, ID_PREVIEW_BITMAP_PROP);
+				RemoveWindowSubclass(hwnd, ID_PictureProc, subclassId);
+			}
+			return DefSubclassProc(hwnd, message, wParam, lParam);
 		}
-		void ID_SetPictureBitmap(HWND preview, HBITMAP bitmap)
+
+		bool ID_SetPictureBitmap(HWND preview, HBITMAP bitmap)
 		{
-			if (preview) SendMessageW(preview, ID_PICTURE_SET_BITMAP, 0, reinterpret_cast<LPARAM>(bitmap));
+			BOOL isWindow = preview && IsWindow(preview);
+			if (!isWindow)
+			{
+				ID_Log(L"ID_SetPictureBitmap: preview HWND=%p invalid, IsWindow=%d", preview, isWindow);
+				return false;
+			}
+			wchar_t className[64]{}; GetClassNameW(preview, className, _countof(className));
+			RECT client{}; GetClientRect(preview, &client);
+			ID_Log(L"ID_SetPictureBitmap target details: HWND=%p controlId=%d class=%s style=0x%llX client=%ldx%ld",
+				preview, GetDlgCtrlID(preview), className, static_cast<unsigned long long>(GetWindowLongPtrW(preview, GWL_STYLE)),
+				client.right - client.left, client.bottom - client.top);
+			SetLastError(ERROR_SUCCESS);
+			BOOL propResult = bitmap ? SetPropW(preview, ID_PREVIEW_BITMAP_PROP, reinterpret_cast<HANDLE>(bitmap))
+				: (RemovePropW(preview, ID_PREVIEW_BITMAP_PROP) != nullptr);
+			DWORD propError = GetLastError();
+			SetLastError(ERROR_SUCCESS);
+			LRESULT sendResult = SendMessageW(preview, STM_SETIMAGE, IMAGE_BITMAP, reinterpret_cast<LPARAM>(bitmap));
+			DWORD sendError = GetLastError();
+			HANDLE propValue = GetPropW(preview, ID_PREVIEW_BITMAP_PROP);
+			HBITMAP staticReadback = reinterpret_cast<HBITMAP>(SendMessageW(preview, STM_GETIMAGE, IMAGE_BITMAP, 0));
+			ID_Log(L"ID_SetPictureBitmap: HWND=%p IsWindow=%d bitmap=%p SetProp/RemoveProp=%d propValue=%p propError=%lu STM_SETIMAGE previous=%p STM_GETIMAGE=%p sendError=%lu",
+				preview, isWindow, bitmap, propResult, propValue, propError, reinterpret_cast<void*>(sendResult), staticReadback, sendError);
+			if (bitmap && !propResult) ID_Log(L"ERROR: SetPropW could not save preview bitmap property; error=%lu", propError);
+			SetLastError(ERROR_SUCCESS);
+			BOOL redrawResult = RedrawWindow(preview, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_UPDATENOW);
+			DWORD redrawError = GetLastError();
+			ID_Log(L"ID_SetPictureBitmap: RedrawWindow=%d error=%lu", redrawResult, redrawError);
+			if (!redrawResult) ID_Log(L"ERROR: RedrawWindow did not invalidate/update preview HWND=%p; error=%lu", preview, redrawError);
+			// This HWND is created by ID_Picture with SS_BITMAP. Don't add readback
+			// checks here: rejecting the valid control would detach and delete its image.
+			return true;
 		}
-		void ID_SetPage(HWND control, HWND page) { SetPropW(control, L"DFCAMCLP_PAGE", page); }
+		bool ID_ReplacePreviewBitmap(HWND preview, HBITMAP& ownedBitmap, HBITMAP replacement, std::wstring* failure = nullptr)
+		{
+			// Detach the control's reference before deleting the previously-owned bitmap.
+			ID_SetPictureBitmap(preview, nullptr);
+			if (ownedBitmap) DeleteObject(ownedBitmap);
+			ownedBitmap = replacement;
+			if (!ownedBitmap) return true;
+			if (!preview || !ID_SetPictureBitmap(preview, ownedBitmap))
+			{
+				if (failure) *failure = L"The preview control window is unavailable.";
+				if (preview) ID_SetPictureBitmap(preview, nullptr);
+				DeleteObject(ownedBitmap); ownedBitmap = nullptr;
+				return false;
+			}
+			return true;
+		}
+		void ID_SetPage(HWND control, HWND page)
+		{
+			SetLastError(ERROR_SUCCESS);
+			BOOL result = SetPropW(control, L"DFCAMCLP_PAGE", page);
+			DWORD error = GetLastError();
+			int controlId = control ? GetDlgCtrlID(control) : 0;
+			if (controlId == IDC_ID_PREVIEW || controlId == IDC_MY_ID_PREVIEW)
+				ID_Log(L"ID_SetPage: HWND=%p controlId=%d page=%p SetPropW=%d error=%lu",
+					control, controlId, page, result, error);
+			if (!result && (controlId == IDC_ID_PREVIEW || controlId == IDC_MY_ID_PREVIEW))
+				ID_Log(L"ERROR: preview page property could not be attached.");
+		}
 		HWND ID_Label(HWND owner, HWND page, int id, const wchar_t* text, int x, int y, int w, int h, HFONT font)
 		{
 			HWND c = CreateWindowExW(0, L"STATIC", text, WS_CHILD | WS_VISIBLE, x, y, w, h, owner,
@@ -103,18 +197,17 @@ namespace dfcamclp
 		}
 		HWND ID_Picture(HWND owner, HWND page, int id, int x, int y, int w, int h)
 		{
-			static bool registered = false;
-			if (!registered)
-			{
-				WNDCLASSEXW cls{}; cls.cbSize = sizeof(cls); cls.lpfnWndProc = ID_PictureProc;
-				cls.hInstance = GetModuleHandleW(nullptr); cls.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-				cls.lpszClassName = ID_PICTURE_CLASS;
-				registered = RegisterClassExW(&cls) != 0 || GetLastError() == ERROR_CLASS_ALREADY_EXISTS;
-			}
-			if (!registered) return nullptr;
-			HWND c = CreateWindowExW(WS_EX_CLIENTEDGE, ID_PICTURE_CLASS, L"", WS_CHILD | WS_VISIBLE,
+			SetLastError(ERROR_SUCCESS);
+			HWND c = CreateWindowExW(WS_EX_CLIENTEDGE, L"STATIC", L"", WS_CHILD | WS_VISIBLE | SS_BITMAP | SS_CENTERIMAGE,
 				x, y, w, h, owner, reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), GetModuleHandleW(nullptr), nullptr);
-			ID_SetPage(c, page);
+			DWORD createError = GetLastError();
+			UINT_PTR subclassId = id == IDC_ID_PREVIEW ? ID_PREVIEW_SUBCLASS_ADMIN : ID_PREVIEW_SUBCLASS_STUDENT;
+			BOOL subclassResult = c ? SetWindowSubclass(c, ID_PictureProc, subclassId, 0) : FALSE;
+			DWORD subclassError = GetLastError();
+			ID_Log(L"ID_Picture: id=%d CreateWindowExW HWND=%p IsWindow=%d GetLastError=%lu SetWindowSubclass=%d error=%lu",
+				id, c, c ? IsWindow(c) : FALSE, createError, subclassResult, subclassError);
+			if (c) ID_SetPage(c, page);
+			if (c && !subclassResult) ID_Log(L"ERROR: could not attach ID_PictureProc to preview control id=%d", id);
 			return c;
 		}
 		std::wstring ID_ControlText(HWND owner, int id)
@@ -192,44 +285,61 @@ namespace dfcamclp
 			}
 			return L"";
 		}
-		HBITMAP ID_BitmapToDIBSection(Bitmap& src)
+		HBITMAP ID_BitmapToDIBSection(Bitmap& src, std::wstring* failure = nullptr)
 		{
-			int w = static_cast<int>(src.GetWidth());
-			int h = static_cast<int>(src.GetHeight());
-			if (w <= 0 || h <= 0) return nullptr;
-			BITMAPINFO bmi{};
-			bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-			bmi.bmiHeader.biWidth = w;
-			bmi.bmiHeader.biHeight = -h;
-			bmi.bmiHeader.biPlanes = 1;
-			bmi.bmiHeader.biBitCount = 32;
-			bmi.bmiHeader.biCompression = BI_RGB;
-			void* bits = nullptr;
-			HDC screen = GetDC(nullptr);
-			HBITMAP dib = CreateDIBSection(screen, &bmi, DIB_RGB_COLORS, &bits, nullptr, 0);
-			if (screen) ReleaseDC(nullptr, screen);
-			if (!dib) return nullptr;
-			HDC memDc = CreateCompatibleDC(nullptr);
-			if (!memDc) { DeleteObject(dib); return nullptr; }
-			HGDIOBJ oldBmp = SelectObject(memDc, dib);
+			int width = static_cast<int>(src.GetWidth());
+			int height = static_cast<int>(src.GetHeight());
+			Status sourceStatus = src.GetLastStatus();
+			ID_Log(L"ID_BitmapToDIBSection source: valid=%d GetLastStatus=%d dimensions=%dx%d",
+				sourceStatus == Ok && width > 0 && height > 0, static_cast<int>(sourceStatus), width, height);
+			ID_Log(L"ID_BitmapToDIBSection: CreateDIBSection/CreateCompatibleDC/SelectObject/Graphics(memDC)/DrawImage are N/A; this implementation calls GDI+ Bitmap::GetHBITMAP directly.");
+			if (src.GetLastStatus() != Ok)
 			{
-				Graphics g(memDc);
-				g.SetInterpolationMode(InterpolationModeHighQualityBicubic);
-				g.DrawImage(&src, 0, 0, w, h);
+				if (failure) *failure = L"The rendered card bitmap is invalid.";
+				return nullptr;
 			}
-			SelectObject(memDc, oldBmp);
-			DeleteDC(memDc);
-			return dib;
+			HBITMAP bitmap = nullptr;
+			SetLastError(ERROR_SUCCESS);
+			Status status = src.GetHBITMAP(Color(255, 255, 255, 255), &bitmap);
+			DWORD conversionError = GetLastError();
+			BITMAP bitmapInfo{};
+			SetLastError(ERROR_SUCCESS);
+			int objectResult = bitmap ? GetObjectW(bitmap, sizeof(bitmapInfo), &bitmapInfo) : 0;
+			DWORD objectError = GetLastError();
+			ID_Log(L"ID_BitmapToDIBSection: GetHBITMAP status=%d HBITMAP=%p GetLastError=%lu; GetObjectW=%d error=%lu dimensions=%ldx%ld",
+				static_cast<int>(status), bitmap, conversionError, objectResult, objectError, bitmapInfo.bmWidth, bitmapInfo.bmHeight);
+			if (status != Ok || !bitmap)
+			{
+				if (bitmap) DeleteObject(bitmap);
+				if (failure) *failure = L"GDI+ could not convert the card to a Windows bitmap (status " + std::to_wstring(static_cast<int>(status)) + L").";
+				ID_Log(L"ERROR: Bitmap::GetHBITMAP failed: status=%d GetLastError=%lu", static_cast<int>(status), conversionError);
+				return nullptr;
+			}
+			ID_Log(L"ID_BitmapToDIBSection final HBITMAP validity=%d", objectResult == sizeof(bitmapInfo) && bitmapInfo.bmWidth > 0 && bitmapInfo.bmHeight > 0);
+			return bitmap;
 		}
 		void ID_DrawText(Graphics& g, const wchar_t* text, REAL x, REAL y, REAL w, REAL h, REAL size, Color color, INT style = FontStyleRegular)
 		{
 			FontFamily family(L"Segoe UI"); Font font(&family, size, style, UnitPixel); SolidBrush brush(color);
 			g.DrawString(text, -1, &font, RectF(x, y, w, h), nullptr, &brush);
 		}
-		std::unique_ptr<Bitmap> ID_RenderCard(const StudentRecord& student, const DigitalStudentIdRecord& id, const std::wstring& academicYear, int width, int height)
+		std::unique_ptr<Bitmap> ID_RenderCard(const StudentRecord& student, const DigitalStudentIdRecord& id, const std::wstring& academicYear, int width, int height, std::wstring* failure = nullptr)
 		{
+			if (width <= 0 || height <= 0)
+			{
+				ID_Log(L"ID_RenderCard: invalid requested dimensions=%dx%d", width, height);
+				if (failure) *failure = L"The preview control has an invalid size."; return nullptr;
+			}
 			auto bitmap = std::make_unique<Bitmap>(width, height, PixelFormat32bppARGB);
-			Graphics g(bitmap.get()); g.SetSmoothingMode(SmoothingModeAntiAlias); g.SetTextRenderingHint(TextRenderingHintAntiAliasGridFit);
+			Status bitmapStatus = bitmap->GetLastStatus();
+			ID_Log(L"ID_RenderCard: Bitmap creation success=%d width=%d height=%d GetLastStatus=%d",
+				bitmapStatus == Ok, width, height, static_cast<int>(bitmapStatus));
+			if (bitmapStatus != Ok) { if (failure) *failure = L"GDI+ could not create the card bitmap."; return nullptr; }
+			Graphics g(bitmap.get());
+			Status graphicsStatus = g.GetLastStatus();
+			ID_Log(L"ID_RenderCard: Graphics construction GetLastStatus=%d", static_cast<int>(graphicsStatus));
+			if (graphicsStatus != Ok) { if (failure) *failure = L"GDI+ could not create the card drawing surface."; return nullptr; }
+			g.SetSmoothingMode(SmoothingModeAntiAlias); g.SetTextRenderingHint(TextRenderingHintAntiAliasGridFit);
 			g.Clear(Color(255, 255, 255, 255));
 			SolidBrush navy(Color(255, 13, 27, 56)), blue(Color(255, 37, 99, 235)), light(Color(255, 241, 245, 249));
 			const REAL sx = width / 1200.0f, sy = height / 760.0f;
@@ -257,6 +367,18 @@ namespace dfcamclp
 			ID_DrawText(g, L"DR. FILEMON C. AGUILAR MEMORIAL COLLEGE OF LAS PI\x00D1AS", textStartX, 28*sy, 980*sx, 36*sy, 24*sx, Color(255,255,255,255), FontStyleBold);
 			ID_DrawText(g, L"DFCAMCLP  \x2022  OFFICIAL DIGITAL STUDENT IDENTIFICATION", textStartX, 72*sy, 860*sx, 28*sy, 17*sx, Color(255,147,197,253), FontStyleBold);
 
+			// Keep the student identity visible even when no profile photo was uploaded.
+			std::wstring dispName = student.fullName;
+			if (dispName.empty()) dispName = student.firstName + L" " + student.lastName;
+			std::wstring initials;
+			for (size_t i = 0; i < dispName.size(); ++i)
+			{
+				if (!iswspace(dispName[i]) && (i == 0 || iswspace(dispName[i - 1])))
+					initials.push_back(static_cast<wchar_t>(towupper(dispName[i])));
+			}
+			if (initials.size() > 2) initials.resize(2);
+			if (initials.empty()) initials = L"ST";
+
 			// Student profile photo
 			RectF photo(46*sx, 182*sy, 232*sx, 280*sy);
 			if (!student.profilePicturePath.empty())
@@ -269,14 +391,34 @@ namespace dfcamclp
 					g.FillRectangle(&light, photo);
 					g.DrawImage(&image, RectF(photo.X+(photo.Width-dw)/2, photo.Y+(photo.Height-dh)/2, dw, dh));
 				}
-				else { g.FillRectangle(&light, photo); ID_DrawText(g, L"No Photo", photo.X+58*sx, photo.Y+120*sy, 130*sx, 34*sy, 20*sx, Color(255,100,116,139)); }
+				else
+				{
+					g.FillRectangle(&light, photo);
+					SolidBrush avatarBlue(Color(255, 96, 165, 250));
+					REAL d = (std::min)(photo.Width, photo.Height) * 0.76f;
+					RectF avatar(photo.X + (photo.Width-d)/2, photo.Y + (photo.Height-d)/2, d, d);
+					g.FillEllipse(&avatarBlue, avatar);
+					FontFamily family(L"Segoe UI"); Font avatarFont(&family, d*0.34f, FontStyleBold, UnitPixel);
+					SolidBrush avatarText(Color(255, 13, 27, 56)); StringFormat centered;
+					centered.SetAlignment(StringAlignmentCenter); centered.SetLineAlignment(StringAlignmentCenter);
+					g.DrawString(initials.c_str(), -1, &avatarFont, avatar, &centered, &avatarText);
+				}
 			}
-			else { g.FillRectangle(&light, photo); ID_DrawText(g, L"No Photo", photo.X+58*sx, photo.Y+120*sy, 130*sx, 34*sy, 20*sx, Color(255,100,116,139)); }
+			else
+			{
+				g.FillRectangle(&light, photo);
+				SolidBrush avatarBlue(Color(255, 96, 165, 250));
+				REAL d = (std::min)(photo.Width, photo.Height) * 0.76f;
+				RectF avatar(photo.X + (photo.Width-d)/2, photo.Y + (photo.Height-d)/2, d, d);
+				g.FillEllipse(&avatarBlue, avatar);
+				FontFamily family(L"Segoe UI"); Font avatarFont(&family, d*0.34f, FontStyleBold, UnitPixel);
+				SolidBrush avatarText(Color(255, 13, 27, 56)); StringFormat centered;
+				centered.SetAlignment(StringAlignmentCenter); centered.SetLineAlignment(StringAlignmentCenter);
+				g.DrawString(initials.c_str(), -1, &avatarFont, avatar, &centered, &avatarText);
+			}
 			Pen photoBorder(Color(255,37,99,235), 2.5f*sx); g.DrawRectangle(&photoBorder, photo.X, photo.Y, photo.Width, photo.Height);
 
 			// Student Details
-			std::wstring dispName = student.fullName;
-			if (dispName.empty()) dispName = student.firstName + L" " + student.lastName;
 			ID_DrawText(g, dispName.c_str(), 312*sx, 184*sy, 480*sx, 54*sy, 30*sx, Color(255,13,27,56), FontStyleBold);
 			ID_DrawText(g, L"STUDENT ID", 314*sx, 258*sy, 250*sx, 24*sy, 14*sx, Color(255,100,116,139), FontStyleBold);
 			ID_DrawText(g, student.studentId.c_str(), 314*sx, 282*sy, 440*sx, 38*sy, 25*sx, Color(255,37,99,235), FontStyleBold);
@@ -324,7 +466,25 @@ namespace dfcamclp
 			}
 			Pen footerRule(Color(255,37,99,235), 2.0f*sx); g.DrawLine(&footerRule, 44*sx, 670*sy, 1156*sx, 670*sy);
 			ID_DrawText(g, L"DFCAMCLP Student Record Management System  |  Official Digital ID", 46*sx, 690*sy, 800*sx, 30*sy, 16*sx, Color(255,100,116,139));
+			g.Flush(FlushIntentionSync);
+			Status finalGraphicsStatus = g.GetLastStatus();
+			Status finalBitmapStatus = bitmap->GetLastStatus();
+			ID_Log(L"ID_RenderCard final status: Graphics=%d Bitmap=%d dimensions=%dx%d",
+				static_cast<int>(finalGraphicsStatus), static_cast<int>(finalBitmapStatus), width, height);
+			if (finalGraphicsStatus != Ok || finalBitmapStatus != Ok)
+			{
+				if (failure) *failure = L"GDI+ reported an error while drawing the card.";
+				return nullptr;
+			}
 			return bitmap;
+		}
+		HBITMAP ID_CreatePreviewBitmap(const StudentRecord& student, const DigitalStudentIdRecord& id, const std::wstring& academicYear, int width, int height, std::wstring* failure = nullptr)
+		{
+			ID_Log(L"ID_CreatePreviewBitmap begin: studentId=%s dimensions=%dx%d", student.studentId.c_str(), width, height);
+			auto card = ID_RenderCard(student, id, academicYear, width, height, failure);
+			HBITMAP result = card ? ID_BitmapToDIBSection(*card, failure) : nullptr;
+			ID_Log(L"ID_CreatePreviewBitmap complete: HBITMAP=%p success=%d", result, result != nullptr);
+			return result;
 		}
 		bool ID_SaveBitmap(Bitmap& bitmap, const std::wstring& path)
 		{
@@ -346,14 +506,14 @@ namespace dfcamclp
 		digitalIdTable_ = CreateWindowExW(WS_EX_CLIENTEDGE, WC_LISTVIEWW, L"", WS_CHILD | WS_VISIBLE | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS,
 			260, 220, 430, 375, window_, reinterpret_cast<HMENU>(IDC_ID_TABLE), instance_, nullptr);
 		ID_SetPage(digitalIdTable_, parent); ListView_SetExtendedListViewStyle(digitalIdTable_, LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES | LVS_EX_DOUBLEBUFFER);
-		digitalIdEmptyLabel_ = ID_Label(window_, parent, 8018, L"No student records are available.", 280, 355, 390, 34, mediumFont_);
-		ShowWindow(digitalIdEmptyLabel_, SW_HIDE);
 		const wchar_t* headers[] = { L"Student ID", L"Name", L"Course", L"Year", L"Section", L"ID Status" };
 		const int widths[] = { 80, 105, 70, 55, 55, 65 };
 		for (int i = 0; i < 6; ++i) { LVCOLUMNW col{}; col.mask = LVCF_TEXT | LVCF_WIDTH; col.pszText = const_cast<LPWSTR>(headers[i]); col.cx = widths[i]; ListView_InsertColumn(digitalIdTable_, i, &col); }
 		ID_Label(window_, parent, 8016, L"ID preview", 710, 78, 300, 24, headerFont_);
-		ID_Picture(window_, parent, IDC_ID_PREVIEW, 710, 108, 470, 297);
+		digitalIdPreviewControl_ = ID_Picture(window_, parent, IDC_ID_PREVIEW, 710, 108, 470, 297);
+		HWND preview = digitalIdPreviewControl_;
 		digitalIdStatusLabel_ = ID_Label(window_, parent, IDC_ID_STATUS_LABEL, L"Select a student to preview or manage their ID.", 710, 412, 465, 30, regularFont_);
+		if (!preview) SetWindowTextW(digitalIdStatusLabel_, L"Preview control could not be created.");
 		ID_Button(window_, parent, IDC_ID_GENERATE, L"Generate / Regenerate", 710, 448, 225, 36, mediumFont_);
 		ID_Button(window_, parent, IDC_ID_STATUS_TOGGLE, L"Activate / Deactivate", 945, 448, 225, 36, regularFont_);
 		ID_Button(window_, parent, IDC_ID_SAVE, L"Save PNG", 710, 492, 140, 34, regularFont_);
@@ -367,8 +527,10 @@ namespace dfcamclp
 	{
 		ID_Label(window_, parent, 8020, L"My Digital Student ID", 255, 28, 700, 38, titleFont_);
 		ID_Label(window_, parent, 8021, L"Your ID is linked to your authenticated student account.", 260, 72, 700, 26, regularFont_);
-		ID_Picture(window_, parent, IDC_MY_ID_PREVIEW, 350, 105, 800, 500);
+		myDigitalIdPreviewControl_ = ID_Picture(window_, parent, IDC_MY_ID_PREVIEW, 350, 105, 800, 500);
+		HWND preview = myDigitalIdPreviewControl_;
 		myDigitalIdStatusLabel_ = ID_Label(window_, parent, IDC_MY_ID_STATUS, L"", 350, 610, 800, 28, regularFont_);
+		if (!preview) SetWindowTextW(myDigitalIdStatusLabel_, L"Preview control could not be created.");
 		ID_Button(window_, parent, IDC_MY_ID_SAVE, L"Save My ID as PNG", 350, 642, 210, 38, mediumFont_);
 		ID_Button(window_, parent, IDC_MY_ID_PRINT, L"Print My ID", 575, 642, 165, 38, regularFont_);
 	}
@@ -378,8 +540,7 @@ namespace dfcamclp
 		if (!hasCurrentAccount_ || currentAccount_.role != Role::Admin)
 		{ MessageBoxW(window_, L"Access denied. Administrator privileges are required for Digital Student ID Management.", L"Access Control", MB_ICONWARNING); return; }
 		ShowPage(pageDigitalId_); digitalIdSelectedStudentId_.clear(); digitalIdLastImagePath_.clear();
-		ID_SetPictureBitmap(GetDlgItem(window_, IDC_ID_PREVIEW), nullptr);
-		if (digitalIdPreviewBitmap_) { DeleteObject(digitalIdPreviewBitmap_); digitalIdPreviewBitmap_ = nullptr; }
+		ID_ReplacePreviewBitmap(digitalIdPreviewControl_, digitalIdPreviewBitmap_, nullptr);
 		ListView_DeleteAllItems(digitalIdTable_);
 		for (int id : { IDC_ID_COURSE_FILTER, IDC_ID_YEAR_FILTER, IDC_ID_SECTION_FILTER }) SendMessageW(GetDlgItem(window_, id), CB_RESETCONTENT, 0, 0);
 		SetWindowTextW(GetDlgItem(window_, IDC_ID_SEARCH), L"");
@@ -394,12 +555,6 @@ namespace dfcamclp
 		ID_AddCombo(GetDlgItem(window_, IDC_ID_YEAR_FILTER), ID_UniqueValues(students, 1));
 		ID_AddCombo(GetDlgItem(window_, IDC_ID_SECTION_FILTER), ID_UniqueValues(students, 2));
 		RefreshDigitalIdTable();
-		if (!students.empty())
-		{
-			ListView_SetItemState(digitalIdTable_, 0, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
-			digitalIdSelectedStudentId_ = students[0].studentId;
-			PreviewSelectedDigitalId();
-		}
 	}
 
 	void Application::ShowStudentDigitalIdPage()
@@ -412,8 +567,7 @@ namespace dfcamclp
 		if (!student || !db_.GetDigitalStudentId(ownId, id) || id.status != L"Active")
 		{
 			digitalIdLastImagePath_.clear();
-			ID_SetPictureBitmap(GetDlgItem(window_, IDC_MY_ID_PREVIEW), nullptr);
-			if (myDigitalIdPreviewBitmap_) { DeleteObject(myDigitalIdPreviewBitmap_); myDigitalIdPreviewBitmap_ = nullptr; }
+			ID_ReplacePreviewBitmap(myDigitalIdPreviewControl_, myDigitalIdPreviewBitmap_, nullptr);
 			SetWindowTextW(myDigitalIdStatusLabel_, L"No active digital student ID is available. Please contact the school administrator.");
 			return;
 		}
@@ -421,24 +575,21 @@ namespace dfcamclp
 		if (!db_.ValidateDigitalStudentIdToken(id.token, verified) || verified.status != L"Active" || verified.studentId != ownId)
 		{
 			digitalIdLastImagePath_.clear();
-			ID_SetPictureBitmap(GetDlgItem(window_, IDC_MY_ID_PREVIEW), nullptr);
-			if (myDigitalIdPreviewBitmap_) { DeleteObject(myDigitalIdPreviewBitmap_); myDigitalIdPreviewBitmap_ = nullptr; }
+			ID_ReplacePreviewBitmap(myDigitalIdPreviewControl_, myDigitalIdPreviewBitmap_, nullptr);
 			SetWindowTextW(myDigitalIdStatusLabel_, L"The QR reference could not be verified."); return;
 		}
-		RECT previewRect{}; GetClientRect(GetDlgItem(window_, IDC_MY_ID_PREVIEW), &previewRect);
+		RECT previewRect{}; GetClientRect(myDigitalIdPreviewControl_, &previewRect);
 		int pw = previewRect.right > 10 ? static_cast<int>(previewRect.right) : 800;
 		int ph = previewRect.bottom > 10 ? static_cast<int>(previewRect.bottom) : 500;
-		auto card = ID_RenderCard(*student, id, ID_LatestAcademicYear(db_, ownId), pw, ph);
-		HWND preview = GetDlgItem(window_, IDC_MY_ID_PREVIEW);
-		ID_SetPictureBitmap(preview, nullptr);
-		if (myDigitalIdPreviewBitmap_) DeleteObject(myDigitalIdPreviewBitmap_);
-		myDigitalIdPreviewBitmap_ = ID_BitmapToDIBSection(*card);
+		HWND preview = myDigitalIdPreviewControl_;
+		std::wstring previewError;
+		HBITMAP rendered = ID_CreatePreviewBitmap(*student, id, ID_LatestAcademicYear(db_, ownId), pw, ph, &previewError);
+		ID_ReplacePreviewBitmap(preview, myDigitalIdPreviewBitmap_, rendered, &previewError);
 		if (myDigitalIdPreviewBitmap_)
 		{
-			ID_SetPictureBitmap(preview, myDigitalIdPreviewBitmap_);
-			InvalidateRect(preview, nullptr, TRUE); UpdateWindow(preview);
+			SetWindowTextW(myDigitalIdStatusLabel_, L"Active ID loaded from the existing student record.");
 		}
-		SetWindowTextW(myDigitalIdStatusLabel_, L"Active ID loaded from the existing student record.");
+		else SetWindowTextW(myDigitalIdStatusLabel_, previewError.empty() ? L"The Active ID is valid, but its preview could not be displayed." : previewError.c_str());
 	}
 
 	void Application::RefreshDigitalIdTable()
@@ -474,32 +625,31 @@ namespace dfcamclp
 			std::wstring fields[] = { displayName, s.program, s.yearLevel, s.section, status };
 			for (int c = 0; c < 5; ++c) ListView_SetItemText(digitalIdTable_, row, c + 1, fields[c].data()); ++row;
 		}
-		if (digitalIdEmptyLabel_)
+		const int visibleRowCount = ListView_GetItemCount(digitalIdTable_);
+		if (visibleRowCount > 0)
 		{
-			if (row == 0)
+			int selectedRow = -1;
+			if (!digitalIdSelectedStudentId_.empty())
 			{
-				std::wstring message = students.empty() ? L"No student records are available." : L"No students match the current search or filters.";
-				SetWindowTextW(digitalIdEmptyLabel_, message.c_str()); ShowWindow(digitalIdEmptyLabel_, SW_SHOW); BringWindowToTop(digitalIdEmptyLabel_);
+				for (int i = 0; i < visibleRowCount; ++i)
+				{
+					wchar_t visibleId[256]{};
+					ListView_GetItemText(digitalIdTable_, i, 0, visibleId, 256);
+					if (digitalIdSelectedStudentId_ == visibleId) { selectedRow = i; break; }
+				}
 			}
-			else ShowWindow(digitalIdEmptyLabel_, SW_HIDE);
-		}
-		if (!digitalIdSelectedStudentId_.empty())
-		{
-			PreviewSelectedDigitalId();
-		}
-		else if (row > 0)
-		{
-			ListView_SetItemState(digitalIdTable_, 0, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
+			if (selectedRow < 0) selectedRow = 0;
 			wchar_t idText[256]{};
-			ListView_GetItemText(digitalIdTable_, 0, 0, idText, 256);
+			ListView_GetItemText(digitalIdTable_, selectedRow, 0, idText, 256);
 			digitalIdSelectedStudentId_ = idText;
+			ListView_SetItemState(digitalIdTable_, selectedRow, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
 			PreviewSelectedDigitalId();
 		}
 		else
 		{
-			ID_SetPictureBitmap(GetDlgItem(window_, IDC_ID_PREVIEW), nullptr);
-			if (digitalIdPreviewBitmap_) { DeleteObject(digitalIdPreviewBitmap_); digitalIdPreviewBitmap_ = nullptr; }
-			SetWindowTextW(digitalIdStatusLabel_, L"No students match the current filters.");
+			digitalIdSelectedStudentId_.clear();
+			ID_ReplacePreviewBitmap(digitalIdPreviewControl_, digitalIdPreviewBitmap_, nullptr);
+			SetWindowTextW(digitalIdStatusLabel_, students.empty() ? L"No student records are available." : L"No students match the current search or filters.");
 		}
 	}
 
@@ -512,7 +662,13 @@ namespace dfcamclp
 			wchar_t idText[256]{}; ListView_GetItemText(digitalIdTable_, row, 0, idText, 256); digitalIdSelectedStudentId_ = idText;
 		}
 		const StudentRecord* student = db_.FindById(digitalIdSelectedStudentId_); DigitalStudentIdRecord id;
-		if (!student) { digitalIdSelectedStudentId_.clear(); return; }
+		if (!student)
+		{
+			digitalIdSelectedStudentId_.clear();
+			ID_ReplacePreviewBitmap(digitalIdPreviewControl_, digitalIdPreviewBitmap_, nullptr);
+			SetWindowTextW(digitalIdStatusLabel_, L"The selected student record could not be loaded.");
+			return;
+		}
 		bool hasSavedId = db_.GetDigitalStudentId(student->studentId, id);
 		if (!hasSavedId) id.status = L"Not issued";
 		if (!hasSavedId || id.status != L"Active" || id.token.empty())
@@ -521,43 +677,34 @@ namespace dfcamclp
 			else if (id.status == L"Active" && id.token.empty()) SetWindowTextW(digitalIdStatusLabel_, L"This Active ID has no readable QR token. Use Generate / Regenerate to repair it.");
 			else SetWindowTextW(digitalIdStatusLabel_, (L"ID status: " + id.status + L". Generate / Regenerate an Active ID to display a QR code.").c_str());
 			if (id.status == L"Active" && id.token.empty()) id.status = L"Token missing";
-			RECT previewRect{}; GetClientRect(GetDlgItem(window_, IDC_ID_PREVIEW), &previewRect);
+			RECT previewRect{}; GetClientRect(digitalIdPreviewControl_, &previewRect);
 			int pw = previewRect.right > 10 ? static_cast<int>(previewRect.right) : 470;
 			int ph = previewRect.bottom > 10 ? static_cast<int>(previewRect.bottom) : 297;
-			auto card = ID_RenderCard(*student, id, ID_LatestAcademicYear(db_, student->studentId), pw, ph);
-			HWND preview = GetDlgItem(window_, IDC_ID_PREVIEW);
-			ID_SetPictureBitmap(preview, nullptr);
-			if (digitalIdPreviewBitmap_) { DeleteObject(digitalIdPreviewBitmap_); digitalIdPreviewBitmap_ = nullptr; }
-			digitalIdPreviewBitmap_ = ID_BitmapToDIBSection(*card);
-			if (digitalIdPreviewBitmap_)
-			{
-				ID_SetPictureBitmap(preview, digitalIdPreviewBitmap_);
-				InvalidateRect(preview, nullptr, TRUE); UpdateWindow(preview);
-			}
+			HWND preview = digitalIdPreviewControl_;
+			std::wstring previewError;
+			HBITMAP rendered = ID_CreatePreviewBitmap(*student, id, ID_LatestAcademicYear(db_, student->studentId), pw, ph, &previewError);
+			ID_ReplacePreviewBitmap(preview, digitalIdPreviewBitmap_, rendered, &previewError);
+			if (!digitalIdPreviewBitmap_) SetWindowTextW(digitalIdStatusLabel_, previewError.empty() ? L"The student profile preview could not be displayed." : previewError.c_str());
 			return;
 		}
 		DigitalStudentIdRecord verified;
-		if (!db_.ValidateDigitalStudentIdToken(id.token, verified) || verified.studentId != student->studentId)
+		if (!db_.ValidateDigitalStudentIdToken(id.token, verified) || verified.status != L"Active" || verified.studentId != student->studentId)
 		{
-			ID_SetPictureBitmap(GetDlgItem(window_, IDC_ID_PREVIEW), nullptr);
-			if (digitalIdPreviewBitmap_) { DeleteObject(digitalIdPreviewBitmap_); digitalIdPreviewBitmap_ = nullptr; }
+			ID_ReplacePreviewBitmap(digitalIdPreviewControl_, digitalIdPreviewBitmap_, nullptr);
 			SetWindowTextW(digitalIdStatusLabel_, L"The saved QR reference is invalid or belongs to another student."); return;
 		}
-		RECT previewRect{}; GetClientRect(GetDlgItem(window_, IDC_ID_PREVIEW), &previewRect);
+		RECT previewRect{}; GetClientRect(digitalIdPreviewControl_, &previewRect);
 		int pw = previewRect.right > 10 ? static_cast<int>(previewRect.right) : 470;
 		int ph = previewRect.bottom > 10 ? static_cast<int>(previewRect.bottom) : 297;
-		auto card = ID_RenderCard(*student, id, ID_LatestAcademicYear(db_, student->studentId), pw, ph);
-		HWND preview = GetDlgItem(window_, IDC_ID_PREVIEW);
-		ID_SetPictureBitmap(preview, nullptr);
-		if (digitalIdPreviewBitmap_) DeleteObject(digitalIdPreviewBitmap_);
-		digitalIdPreviewBitmap_ = ID_BitmapToDIBSection(*card);
+		HWND preview = digitalIdPreviewControl_;
+		std::wstring previewError;
+		HBITMAP rendered = ID_CreatePreviewBitmap(*student, id, ID_LatestAcademicYear(db_, student->studentId), pw, ph, &previewError);
+		ID_ReplacePreviewBitmap(preview, digitalIdPreviewBitmap_, rendered, &previewError);
 		if (!digitalIdPreviewBitmap_)
 		{
-			SetWindowTextW(digitalIdStatusLabel_, L"The ID is Active, but Windows could not render its preview image.");
+			SetWindowTextW(digitalIdStatusLabel_, previewError.empty() ? L"The ID is Active, but its preview could not be displayed." : previewError.c_str());
 			return;
 		}
-		ID_SetPictureBitmap(preview, digitalIdPreviewBitmap_);
-		InvalidateRect(preview, nullptr, TRUE); UpdateWindow(preview);
 		SetWindowTextW(digitalIdStatusLabel_, L"ID status: Active  |  QR preview ready.");
 	}
 
@@ -596,7 +743,7 @@ namespace dfcamclp
 		ofn.lpstrFile = path; ofn.nMaxFile = MAX_PATH; ofn.lpstrDefExt = L"png";
 		if (!GetSaveFileNameW(&ofn)) return;
 		auto image = ID_RenderCard(*student, id, ID_LatestAcademicYear(db_, studentId), 1200, 760);
-		if (!ID_SaveBitmap(*image, path)) { MessageBoxW(window_, L"The PNG ID image could not be saved.", L"Save Digital ID", MB_ICONERROR); return; }
+		if (!image || !ID_SaveBitmap(*image, path)) { MessageBoxW(window_, L"The PNG ID image could not be rendered or saved.", L"Save Digital ID", MB_ICONERROR); return; }
 		digitalIdLastImagePath_ = path;
 		MessageBoxW(window_, L"Digital student ID saved as a PNG image.", L"Save Digital ID", MB_ICONINFORMATION);
 	}

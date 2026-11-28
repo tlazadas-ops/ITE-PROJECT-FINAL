@@ -1,0 +1,123 @@
+﻿[13272] ID_Picture: id=8006 CreateWindowExW HWND=0000000000090D06 IsWindow=1 GetLastError=0 SetWindowSubclass=1 error=0
+[13272] ID_Picture: id=8014 CreateWindowExW HWND=0000000000090AA8 IsWindow=1 GetLastError=0 SetWindowSubclass=1 error=0
+[13272] ID_PictureProc WM_PAINT: HWND=0000000000090D06 subclass=39425 bitmap=0000000000000000 GetObjectW=0 error=0 dimensions=0x0; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=2
+[13272] ID_PictureProc WM_PAINT complete: HWND=0000000000090D06 DefSubclassProc result=0
+[13272] ID_SetPictureBitmap: HWND=000000000009050E IsWindow=1 bitmap=0000000000000000 SetProp/RemoveProp=0 propValue=0000000000000000 propError=2 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=0
+[13272] ID_SetPictureBitmap: RedrawWindow=1 error=0
+[13272] ID_CreatePreviewBitmap begin: studentId=25050322 dimensions=59x20
+[13272] ID_RenderCard: Bitmap creation success=1 width=59 height=20 GetLastStatus=0
+[13272] ID_RenderCard: Graphics construction GetLastStatus=0
+[13272] ID_RenderCard final status: Graphics=0 Bitmap=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection source: valid=1 GetLastStatus=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection: CreateDIBSection/CreateCompatibleDC/SelectObject/Graphics(memDC)/DrawImage are N/A; this implementation calls GDI+ Bitmap::GetHBITMAP directly.
+[13272] ID_BitmapToDIBSection: GetHBITMAP status=0 HBITMAP=0000000040050FCD GetLastError=0; GetObjectW=32 error=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection final HBITMAP validity=1
+[13272] ID_CreatePreviewBitmap complete: HBITMAP=0000000040050FCD success=1
+[13272] ID_SetPictureBitmap: HWND=000000000009050E IsWindow=1 bitmap=0000000000000000 SetProp/RemoveProp=0 propValue=0000000000000000 propError=2 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=0
+[13272] ID_SetPictureBitmap: RedrawWindow=1 error=0
+[13272] ID_SetPictureBitmap: HWND=000000000009050E IsWindow=1 bitmap=0000000040050FCD SetProp/RemoveProp=1 propValue=0000000040050FCD propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=0
+[13272] ID_SetPictureBitmap: RedrawWindow=1 error=0
+[13272] ID_CreatePreviewBitmap begin: studentId=25050322 dimensions=59x20
+[13272] ID_RenderCard: Bitmap creation success=1 width=59 height=20 GetLastStatus=0
+[13272] ID_RenderCard: Graphics construction GetLastStatus=0
+[13272] ID_RenderCard final status: Graphics=0 Bitmap=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection source: valid=1 GetLastStatus=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection: CreateDIBSection/CreateCompatibleDC/SelectObject/Graphics(memDC)/DrawImage are N/A; this implementation calls GDI+ Bitmap::GetHBITMAP directly.
+[13272] ID_BitmapToDIBSection: GetHBITMAP status=0 HBITMAP=0000000050050E1F GetLastError=0; GetObjectW=32 error=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection final HBITMAP validity=1
+[13272] ID_CreatePreviewBitmap complete: HBITMAP=0000000050050E1F success=1
+[13272] ID_SetPictureBitmap: HWND=000000000009050E IsWindow=1 bitmap=0000000000000000 SetProp/RemoveProp=1 propValue=0000000000000000 propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=0
+[13272] ID_SetPictureBitmap: RedrawWindow=1 error=0
+[13272] ID_SetPictureBitmap: HWND=000000000009050E IsWindow=1 bitmap=0000000050050E1F SetProp/RemoveProp=1 propValue=0000000050050E1F propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=0
+[13272] ID_SetPictureBitmap: RedrawWindow=1 error=0
+[13272] ID_CreatePreviewBitmap begin: studentId=25050467 dimensions=59x20
+[13272] ID_RenderCard: Bitmap creation success=1 width=59 height=20 GetLastStatus=0
+[13272] ID_RenderCard: Graphics construction GetLastStatus=0
+[13272] ID_RenderCard final status: Graphics=0 Bitmap=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection source: valid=1 GetLastStatus=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection: CreateDIBSection/CreateCompatibleDC/SelectObject/Graphics(memDC)/DrawImage are N/A; this implementation calls GDI+ Bitmap::GetHBITMAP directly.
+[13272] ID_BitmapToDIBSection: GetHBITMAP status=0 HBITMAP=FFFFFFFFA9050ED7 GetLastError=0; GetObjectW=32 error=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection final HBITMAP validity=1
+[13272] ID_CreatePreviewBitmap complete: HBITMAP=FFFFFFFFA9050ED7 success=1
+[13272] ID_SetPictureBitmap: HWND=000000000009050E IsWindow=1 bitmap=0000000000000000 SetProp/RemoveProp=1 propValue=0000000000000000 propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=0
+[13272] ID_SetPictureBitmap: RedrawWindow=1 error=0
+[13272] ID_SetPictureBitmap: HWND=000000000009050E IsWindow=1 bitmap=FFFFFFFFA9050ED7 SetProp/RemoveProp=1 propValue=FFFFFFFFA9050ED7 propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=0
+[13272] ID_SetPictureBitmap: RedrawWindow=1 error=0
+[13272] ID_CreatePreviewBitmap begin: studentId=25050467 dimensions=59x20
+[13272] ID_RenderCard: Bitmap creation success=1 width=59 height=20 GetLastStatus=0
+[13272] ID_RenderCard: Graphics construction GetLastStatus=0
+[13272] ID_RenderCard final status: Graphics=0 Bitmap=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection source: valid=1 GetLastStatus=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection: CreateDIBSection/CreateCompatibleDC/SelectObject/Graphics(memDC)/DrawImage are N/A; this implementation calls GDI+ Bitmap::GetHBITMAP directly.
+[13272] ID_BitmapToDIBSection: GetHBITMAP status=0 HBITMAP=0000000059050E19 GetLastError=0; GetObjectW=32 error=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection final HBITMAP validity=1
+[13272] ID_CreatePreviewBitmap complete: HBITMAP=0000000059050E19 success=1
+[13272] ID_SetPictureBitmap: HWND=000000000009050E IsWindow=1 bitmap=0000000000000000 SetProp/RemoveProp=1 propValue=0000000000000000 propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=0
+[13272] ID_SetPictureBitmap: RedrawWindow=1 error=0
+[13272] ID_SetPictureBitmap: HWND=000000000009050E IsWindow=1 bitmap=0000000059050E19 SetProp/RemoveProp=1 propValue=0000000059050E19 propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=0
+[13272] ID_SetPictureBitmap: RedrawWindow=1 error=0
+[13272] ID_CreatePreviewBitmap begin: studentId=35050317 dimensions=59x20
+[13272] ID_RenderCard: Bitmap creation success=1 width=59 height=20 GetLastStatus=0
+[13272] ID_RenderCard: Graphics construction GetLastStatus=0
+[13272] ID_RenderCard final status: Graphics=0 Bitmap=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection source: valid=1 GetLastStatus=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection: CreateDIBSection/CreateCompatibleDC/SelectObject/Graphics(memDC)/DrawImage are N/A; this implementation calls GDI+ Bitmap::GetHBITMAP directly.
+[13272] ID_BitmapToDIBSection: GetHBITMAP status=0 HBITMAP=FFFFFFFF95050AF7 GetLastError=0; GetObjectW=32 error=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection final HBITMAP validity=1
+[13272] ID_CreatePreviewBitmap complete: HBITMAP=FFFFFFFF95050AF7 success=1
+[13272] ID_SetPictureBitmap: HWND=000000000009050E IsWindow=1 bitmap=0000000000000000 SetProp/RemoveProp=1 propValue=0000000000000000 propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=0
+[13272] ID_SetPictureBitmap: RedrawWindow=1 error=0
+[13272] ID_SetPictureBitmap: HWND=000000000009050E IsWindow=1 bitmap=FFFFFFFF95050AF7 SetProp/RemoveProp=1 propValue=FFFFFFFF95050AF7 propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=0
+[13272] ID_SetPictureBitmap: RedrawWindow=1 error=0
+[13272] ID_CreatePreviewBitmap begin: studentId=25050432 dimensions=59x20
+[13272] ID_RenderCard: Bitmap creation success=1 width=59 height=20 GetLastStatus=0
+[13272] ID_RenderCard: Graphics construction GetLastStatus=0
+[13272] ID_RenderCard final status: Graphics=0 Bitmap=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection source: valid=1 GetLastStatus=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection: CreateDIBSection/CreateCompatibleDC/SelectObject/Graphics(memDC)/DrawImage are N/A; this implementation calls GDI+ Bitmap::GetHBITMAP directly.
+[13272] ID_BitmapToDIBSection: GetHBITMAP status=0 HBITMAP=000000005B050E19 GetLastError=0; GetObjectW=32 error=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection final HBITMAP validity=1
+[13272] ID_CreatePreviewBitmap complete: HBITMAP=000000005B050E19 success=1
+[13272] ID_SetPictureBitmap: HWND=000000000009050E IsWindow=1 bitmap=0000000000000000 SetProp/RemoveProp=1 propValue=0000000000000000 propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=0
+[13272] ID_SetPictureBitmap: RedrawWindow=1 error=0
+[13272] ID_SetPictureBitmap: HWND=000000000009050E IsWindow=1 bitmap=000000005B050E19 SetProp/RemoveProp=1 propValue=000000005B050E19 propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=0
+[13272] ID_SetPictureBitmap: RedrawWindow=1 error=0
+[13272] ID_CreatePreviewBitmap begin: studentId=25050467 dimensions=59x20
+[13272] ID_RenderCard: Bitmap creation success=1 width=59 height=20 GetLastStatus=0
+[13272] ID_RenderCard: Graphics construction GetLastStatus=0
+[13272] ID_RenderCard final status: Graphics=0 Bitmap=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection source: valid=1 GetLastStatus=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection: CreateDIBSection/CreateCompatibleDC/SelectObject/Graphics(memDC)/DrawImage are N/A; this implementation calls GDI+ Bitmap::GetHBITMAP directly.
+[13272] ID_BitmapToDIBSection: GetHBITMAP status=0 HBITMAP=FFFFFFFFBA050DFC GetLastError=0; GetObjectW=32 error=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection final HBITMAP validity=1
+[13272] ID_CreatePreviewBitmap complete: HBITMAP=FFFFFFFFBA050DFC success=1
+[13272] ID_SetPictureBitmap: HWND=000000000009050E IsWindow=1 bitmap=0000000000000000 SetProp/RemoveProp=1 propValue=0000000000000000 propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=0
+[13272] ID_SetPictureBitmap: RedrawWindow=1 error=0
+[13272] ID_SetPictureBitmap: HWND=000000000009050E IsWindow=1 bitmap=FFFFFFFFBA050DFC SetProp/RemoveProp=1 propValue=FFFFFFFFBA050DFC propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=0
+[13272] ID_SetPictureBitmap: RedrawWindow=1 error=0
+[13272] ID_CreatePreviewBitmap begin: studentId=25050388 dimensions=59x20
+[13272] ID_RenderCard: Bitmap creation success=1 width=59 height=20 GetLastStatus=0
+[13272] ID_RenderCard: Graphics construction GetLastStatus=0
+[13272] ID_RenderCard final status: Graphics=0 Bitmap=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection source: valid=1 GetLastStatus=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection: CreateDIBSection/CreateCompatibleDC/SelectObject/Graphics(memDC)/DrawImage are N/A; this implementation calls GDI+ Bitmap::GetHBITMAP directly.
+[13272] ID_BitmapToDIBSection: GetHBITMAP status=0 HBITMAP=FFFFFFFF9A050AF7 GetLastError=0; GetObjectW=32 error=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection final HBITMAP validity=1
+[13272] ID_CreatePreviewBitmap complete: HBITMAP=FFFFFFFF9A050AF7 success=1
+[13272] ID_SetPictureBitmap: HWND=000000000009050E IsWindow=1 bitmap=0000000000000000 SetProp/RemoveProp=1 propValue=0000000000000000 propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=0
+[13272] ID_SetPictureBitmap: RedrawWindow=1 error=0
+[13272] ID_SetPictureBitmap: HWND=000000000009050E IsWindow=1 bitmap=FFFFFFFF9A050AF7 SetProp/RemoveProp=1 propValue=FFFFFFFF9A050AF7 propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=0
+[13272] ID_SetPictureBitmap: RedrawWindow=1 error=0
+[13272] ID_CreatePreviewBitmap begin: studentId=25050432 dimensions=59x20
+[13272] ID_RenderCard: Bitmap creation success=1 width=59 height=20 GetLastStatus=0
+[13272] ID_RenderCard: Graphics construction GetLastStatus=0
+[13272] ID_RenderCard final status: Graphics=0 Bitmap=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection source: valid=1 GetLastStatus=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection: CreateDIBSection/CreateCompatibleDC/SelectObject/Graphics(memDC)/DrawImage are N/A; this implementation calls GDI+ Bitmap::GetHBITMAP directly.
+[13272] ID_BitmapToDIBSection: GetHBITMAP status=0 HBITMAP=FFFFFFFFF9050E40 GetLastError=0; GetObjectW=32 error=0 dimensions=59x20
+[13272] ID_BitmapToDIBSection final HBITMAP validity=1
+[13272] ID_CreatePreviewBitmap complete: HBITMAP=FFFFFFFFF9050E40 success=1
+[13272] ID_SetPictureBitmap: HWND=000000000009050E IsWindow=1 bitmap=0000000000000000 SetProp/RemoveProp=1 propValue=0000000000000000 propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=0
+[13272] ID_SetPictureBitmap: RedrawWindow=1 error=0
+[13272] ID_SetPictureBitmap: HWND=000000000009050E IsWindow=1 bitmap=FFFFFFFFF9050E40 SetProp/RemoveProp=1 propValue=FFFFFFFFF9050E40 propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=0
+[13272] ID_SetPictureBitmap: RedrawWindow=1 error=0

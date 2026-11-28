@@ -988,7 +988,8 @@ namespace dfcamclp
 		HWND srcStatStatus_      = nullptr;
 		std::wstring lastPdfPath_;
 		HWND digitalIdTable_ = nullptr;
-		HWND digitalIdEmptyLabel_ = nullptr;
+		HWND digitalIdPreviewControl_ = nullptr;
+		HWND myDigitalIdPreviewControl_ = nullptr;
 		HWND digitalIdStatusLabel_ = nullptr;
 		HWND myDigitalIdStatusLabel_ = nullptr;
 		std::wstring digitalIdSelectedStudentId_;
