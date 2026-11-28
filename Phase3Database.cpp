@@ -8,6 +8,7 @@
 #include <sstream>
 #include <iomanip>
 #include <algorithm>
+#include <initializer_list>
 #include <map>
 #include <set>
 #include <cwctype>
@@ -26,6 +27,7 @@ namespace
     {
         fs::path root;
         Rows students, grades, attendance, ids, achievements, logs, teachers, assignments, requests;
+        Rows documentRequests, lostFoundItems, lostFoundClaims;
         bool open = false;
     } g;
 
@@ -38,6 +40,9 @@ namespace
     const Row kTeacherHeader{L"teacher_id",L"full_name",L"email",L"contact_number",L"department",L"status",L"created_at",L"employee_id",L"specialization"};
     const Row kAssignmentHeader{L"assignment_id",L"teacher_id",L"subject_code",L"section",L"academic_year",L"semester",L"created_at"};
     const Row kRequestHeader{L"request_id",L"teacher_id",L"teacher_name",L"student_id",L"subject_code",L"request_type",L"original_values",L"proposed_values",L"reason",L"status",L"submitted_at",L"reviewed_by",L"reviewed_at",L"admin_remarks"};
+    const Row kDocumentRequestHeader{L"request_id",L"student_id",L"student_name",L"document_type",L"purpose",L"request_date",L"status",L"remarks",L"submitted_at",L"updated_at",L"processed_by",L"processed_at",L"released_at"};
+    const Row kLostFoundHeader{L"item_id",L"reported_by",L"reporter_name",L"item_name",L"category",L"description",L"report_type",L"location",L"incident_date",L"image_path",L"status",L"created_at",L"updated_at",L"resolved_at"};
+    const Row kLostFoundClaimHeader{L"claim_id",L"item_id",L"claimant_student_id",L"claimant_name",L"claim_description",L"verification_remarks",L"status",L"submitted_at",L"reviewed_at",L"reviewed_by"};
 
     std::string Utf8(const std::wstring& s)
     {
@@ -130,6 +135,114 @@ namespace
     Row AttendRow(const AttendanceRecord&x){return{N(x.attendanceId),x.studentId,x.studentName,x.course,x.yearLevel,x.section,x.attendanceDate,x.timeIn,x.timeOut,x.status,x.remarks,x.createdAt,x.updatedAt};}
     AchievementRecord Achievement(const Row&r){AchievementRecord x;x.achievementId=Num(r,0);x.studentId=Get(r,1);x.title=Get(r,2);x.description=Get(r,3);x.academicYear=Get(r,4);x.semester=Get(r,5);x.dateAwarded=Get(r,6);x.recognition=Get(r,7);return x;}
     Row AchievementRow(const AchievementRecord&x){return{N(x.achievementId),x.studentId,x.title,x.description,x.academicYear,x.semester,x.dateAwarded,x.recognition,L"",L""};}
+    DocumentRequestRecord DocumentRequest(const Row&r)
+    {
+        DocumentRequestRecord x;x.requestId=Get(r,0);x.studentId=Get(r,1);x.studentName=Get(r,2);x.documentType=Get(r,3);x.purpose=Get(r,4);x.requestDate=Get(r,5);x.status=Get(r,6);x.remarks=Get(r,7);x.submittedAt=Get(r,8);x.updatedAt=Get(r,9);x.processedBy=Get(r,10);x.processedAt=Get(r,11);x.releasedAt=Get(r,12);return x;
+    }
+    Row DocumentRequestRow(const DocumentRequestRecord&x)
+    {
+        return{x.requestId,x.studentId,x.studentName,x.documentType,x.purpose,x.requestDate,x.status,x.remarks,x.submittedAt,x.updatedAt,x.processedBy,x.processedAt,x.releasedAt};
+    }
+    LostFoundRecord LostFound(const Row&r)
+    {
+        LostFoundRecord x;x.itemId=Get(r,0);x.reportedBy=Get(r,1);x.reporterName=Get(r,2);x.itemName=Get(r,3);x.category=Get(r,4);x.description=Get(r,5);x.reportType=Get(r,6);x.location=Get(r,7);x.incidentDate=Get(r,8);x.imagePath=Get(r,9);x.status=Get(r,10);x.createdAt=Get(r,11);x.updatedAt=Get(r,12);x.resolvedAt=Get(r,13);return x;
+    }
+    Row LostFoundRow(const LostFoundRecord&x)
+    {
+        return{x.itemId,x.reportedBy,x.reporterName,x.itemName,x.category,x.description,x.reportType,x.location,x.incidentDate,x.imagePath,x.status,x.createdAt,x.updatedAt,x.resolvedAt};
+    }
+    LostFoundClaimRecord LostFoundClaim(const Row&r)
+    {
+        LostFoundClaimRecord x;x.claimId=Get(r,0);x.itemId=Get(r,1);x.claimantStudentId=Get(r,2);x.claimantName=Get(r,3);x.claimDescription=Get(r,4);x.verificationRemarks=Get(r,5);x.status=Get(r,6);x.submittedAt=Get(r,7);x.reviewedAt=Get(r,8);x.reviewedBy=Get(r,9);return x;
+    }
+    Row LostFoundClaimRow(const LostFoundClaimRecord&x)
+    {
+        return{x.claimId,x.itemId,x.claimantStudentId,x.claimantName,x.claimDescription,x.verificationRemarks,x.status,x.submittedAt,x.reviewedAt,x.reviewedBy};
+    }
+    bool OneOf(const std::wstring& value, std::initializer_list<const wchar_t*> allowed)
+    {
+        return std::any_of(allowed.begin(), allowed.end(), [&](const wchar_t* item) { return CI(value, item); });
+    }
+    bool ValidDocumentType(const std::wstring& value)
+    {
+        return OneOf(value, {L"Certificate of Enrollment",L"Certificate of Good Moral",L"Transcript of Records Request",L"Grade Certification"});
+    }
+    bool ValidDocumentStatus(const std::wstring& value)
+    {
+        return OneOf(value, {L"Pending",L"Processing",L"Ready for Release",L"Released",L"Rejected"});
+    }
+    bool ValidLostFoundCategory(const std::wstring& value)
+    {
+        return OneOf(value, {L"Electronics",L"School Supplies",L"Personal Belongings",L"Clothing",L"Accessories",L"Other"});
+    }
+    bool ValidLostFoundStatus(const std::wstring& value)
+    {
+        // Keep Phase 13 values readable for existing TXT records while using
+        // the more descriptive Phase 15 workflow for new reports.
+        return OneOf(value, {L"Reported",L"Under Review",L"Available",L"Claim Pending",L"Claimed",L"Resolved",L"Archived",L"Open",L"Closed"});
+    }
+    bool ValidClaimStatus(const std::wstring& value)
+    {
+        return OneOf(value, {L"Pending",L"Approved",L"Rejected"});
+    }
+    bool Fits(const std::wstring& value, size_t maxLength)
+    {
+        return value.size() <= maxLength;
+    }
+    bool ValidAdminActor(const Account& actor, std::wstring& error)
+    {
+        if (!actor.active || actor.accountId.empty() || actor.role != Role::Admin)
+        {
+            error = L"Administrator access is required for this operation.";
+            return false;
+        }
+        return true;
+    }
+    bool ValidDocumentProcessor(const Account& actor, std::wstring& error)
+    {
+        if (!actor.active || actor.accountId.empty() || (actor.role != Role::Admin && actor.role != Role::Registrar))
+        {
+            error = L"Administrator or Registrar access is required for document request processing.";
+            return false;
+        }
+        return true;
+    }
+    bool StudentActor(const Account& actor, std::wstring& studentId, std::wstring& studentName, std::wstring& error)
+    {
+        if (!actor.active || actor.accountId.empty() || actor.role != Role::Student || actor.linkedStudentId.empty())
+        {
+            error = L"An active student account linked to a student record is required.";
+            return false;
+        }
+        auto student = std::find_if(g.students.begin(), g.students.end(), [&](const Row& r) { return CI(Get(r, 0), actor.linkedStudentId); });
+        if (student == g.students.end())
+        {
+            error = L"The signed-in student's linked record could not be found.";
+            return false;
+        }
+        StudentRecord profile = Student(*student);
+        studentId = profile.studentId;
+        studentName = profile.fullName;
+        if (studentName.empty())
+        {
+            studentName = profile.firstName;
+            if (!profile.middleName.empty()) studentName += (studentName.empty() ? L"" : L" ") + profile.middleName;
+            if (!profile.lastName.empty()) studentName += (studentName.empty() ? L"" : L" ") + profile.lastName;
+        }
+        if (studentName.empty()) studentName = studentId;
+        return true;
+    }
+    std::wstring UniqueTextId(const Rows& rows)
+    {
+        constexpr wchar_t zeroGuid[] = L"{00000000-0000-0000-0000-000000000000}";
+        for (int attempt = 0; attempt < 8; ++attempt)
+        {
+            std::wstring id = NewId();
+            if (id.empty() || id == zeroGuid) continue;
+            if (std::none_of(rows.begin(), rows.end(), [&](const Row& row) { return CI(Get(row, 0), id); })) return id;
+        }
+        return {};
+    }
     bool ValidAchievement(const AchievementRecord&r,std::wstring&e){if(r.studentId.empty()||r.title.empty()||r.description.empty()||r.dateAwarded.empty()){e=L"Student, title, description, and award date are required.";return false;}if(r.title.size()>120||r.description.size()>1200||r.academicYear.size()>24||r.semester.size()>40||r.recognition.size()>200){e=L"One or more achievement fields exceed the allowed length.";return false;}if(r.academicYear.empty()&&r.semester.empty()){e=L"Enter an academic year or semester for this achievement.";return false;}if(!IsValidDate(r.dateAwarded)){e=L"Enter a valid award date in YYYY-MM-DD format.";return false;}return true;}
     int64_t NextId(const Rows&r){int64_t n=0;for(const auto&x:r)n=(std::max)(n,Num(x,0));return n+1;}
     bool PositiveInteger(const std::wstring&s){if(s.empty())return false;try{size_t n=0;auto v=std::stoll(s,&n);return n==s.size()&&v>0;}catch(...){return false;}}
@@ -143,6 +256,43 @@ namespace
         keys.clear();uniqueGrades.clear();for(const auto&r:g.ids)if(!hasStudent(Get(r,0))||Get(r,1).empty()||!keys.insert(ToLower(Get(r,0))).second||!uniqueGrades.insert(Get(r,1)).second){e=L"Digital student ID text file contains an invalid or duplicate record.";return false;}
         keys.clear();for(const auto&r:g.achievements)if(!PositiveInteger(Get(r,0))||!hasStudent(Get(r,1))||!keys.insert(Get(r,0)).second){e=L"Portfolio text file contains an invalid or duplicate record.";return false;}
         keys.clear();for(const auto&r:g.logs)if(!PositiveInteger(Get(r,0))||!keys.insert(Get(r,0)).second){e=L"Activity log text file contains an invalid or duplicate record.";return false;}
+        keys.clear();std::set<std::wstring> activeDocumentKeys;
+        for(const auto&r:g.documentRequests)
+        {
+            auto id=ToLower(Get(r,0));
+            if(id.empty()||!hasStudent(Get(r,1))||Get(r,2).empty()||!ValidDocumentType(Get(r,3))||Get(r,4).empty()||!IsValidDate(Get(r,5))||!ValidDocumentStatus(Get(r,6))||Get(r,8).empty()||Get(r,9).empty()||!keys.insert(id).second)
+            {e=L"Document requests data contains an invalid, incomplete, or duplicate record.";return false;}
+            if(OneOf(Get(r,6),{L"Pending",L"Processing",L"Ready for Release"}))
+            {
+                auto duplicateKey=ToLower(Get(r,1))+L"|"+ToLower(Get(r,3));
+                if(!activeDocumentKeys.insert(duplicateKey).second){e=L"Document requests data contains more than one active request for the same student and document type.";return false;}
+            }
+        }
+        keys.clear();
+        for(const auto&r:g.lostFoundItems)
+        {
+            auto id=ToLower(Get(r,0));
+            if(id.empty()||!hasStudent(Get(r,1))||Get(r,2).empty()||Get(r,3).empty()||!ValidLostFoundCategory(Get(r,4))||Get(r,5).empty()||!OneOf(Get(r,6),{L"Lost",L"Found"})||Get(r,7).empty()||!IsValidDate(Get(r,8))||!ValidLostFoundStatus(Get(r,10))||Get(r,11).empty()||Get(r,12).empty()||!keys.insert(id).second)
+            {e=L"Lost-and-found items data contains an invalid, incomplete, or duplicate record.";return false;}
+            if(CI(Get(r,6),L"Lost")&&OneOf(Get(r,10),{L"Available",L"Claim Pending",L"Claimed"}))
+            {e=L"A lost report cannot use a found-item availability or claim status.";return false;}
+        }
+        keys.clear();std::set<std::wstring> outstandingClaims;std::set<std::wstring> approvedClaims;
+        for(const auto&r:g.lostFoundClaims)
+        {
+            auto id=ToLower(Get(r,0));
+            auto item=std::find_if(g.lostFoundItems.begin(),g.lostFoundItems.end(),[&](const Row& x){return CI(Get(x,0),Get(r,1));});
+            if(id.empty()||item==g.lostFoundItems.end()||!hasStudent(Get(r,2))||Get(r,3).empty()||Get(r,4).empty()||!ValidClaimStatus(Get(r,6))||Get(r,7).empty()||!keys.insert(id).second||!CI(Get(*item,6),L"Found")||CI(Get(*item,1),Get(r,2)))
+            {e=L"Lost-and-found claims data contains an invalid, incomplete, or duplicate record.";return false;}
+            if(CI(Get(r,6),L"Pending")&&!outstandingClaims.insert(ToLower(Get(r,1))+L"|"+ToLower(Get(r,2))).second)
+            {e=L"Lost-and-found data contains duplicate pending claims by the same student for one item.";return false;}
+            if(CI(Get(r,6),L"Approved")&&!approvedClaims.insert(ToLower(Get(r,1))).second)
+            {e=L"Lost-and-found data contains more than one approved claim for one item.";return false;}
+            if(OneOf(Get(r,6),{L"Approved",L"Rejected"})&&(Get(r,8).empty()||Get(r,9).empty()))
+            {e=L"A reviewed lost-and-found claim is missing reviewer information.";return false;}
+        }
+        for(const auto&r:g.lostFoundItems)if(CI(Get(r,10),L"Claimed")&&std::none_of(g.lostFoundClaims.begin(),g.lostFoundClaims.end(),[&](const Row& claim){return CI(Get(claim,1),Get(r,0))&&CI(Get(claim,6),L"Approved");}))
+        {e=L"A claimed item must have an approved claim record.";return false;}
         return true;
     }
     const StudentRecord* LookupStudent(const std::wstring&id){static thread_local StudentRecord x;for(const auto&r:g.students)if(CI(Get(r,0),id)){x=Student(r);return &x;}return nullptr;}
@@ -168,19 +318,70 @@ namespace
         {L"activity_logs.txt",&kLogHeader,&g.logs},
         {L"teacher_accounts.txt",&kTeacherHeader,&g.teachers},
         {L"teacher_assignments.txt",&kAssignmentHeader,&g.assignments},
-        {L"teacher_requests.txt",&kRequestHeader,&g.requests}
+        {L"teacher_requests.txt",&kRequestHeader,&g.requests},
+        {L"document_requests.txt",&kDocumentRequestHeader,&g.documentRequests},
+        {L"lost_found_items.txt",&kLostFoundHeader,&g.lostFoundItems},
+        {L"lost_found_claims.txt",&kLostFoundClaimHeader,&g.lostFoundClaims}
     };
     for(auto&t:tables){auto p=g.root/t.name;if(!fs::exists(p)){std::error_code ec;auto from=seed/t.name;if(fs::exists(from))fs::copy_file(from,p,fs::copy_options::none,ec);if(ec){error=L"Cannot initialize data file: "+p.wstring();g={};return false;}}if(!EnsureTable(p,*t.head,error)||!ReadTable(p,*t.head,*t.rows,error)){g={};return false;}}
     if(!ValidateLoadedData(error)){g={};return false;}g.open=true;dbPath_=g.root.wstring();return true;
 }
-void StudentDatabase::Close(){g.open=false;g.students.clear();g.grades.clear();g.attendance.clear();g.ids.clear();g.achievements.clear();g.logs.clear();g.teachers.clear();g.assignments.clear();g.requests.clear();}
+void StudentDatabase::Close(){g.open=false;g.students.clear();g.grades.clear();g.attendance.clear();g.ids.clear();g.achievements.clear();g.logs.clear();g.teachers.clear();g.assignments.clear();g.requests.clear();g.documentRequests.clear();g.lostFoundItems.clear();g.lostFoundClaims.clear();}
 const std::wstring& StudentDatabase::Path()const{return dbPath_;}
 bool StudentDatabase::CreateSchema(std::wstring&){return true;}
 bool StudentDatabase::EqualCI(const std::wstring&a,const std::wstring&b)const{return CI(a,b);}
 bool StudentDatabase::MigrateFromStore(const std::vector<StudentRecord>&records,std::wstring&error){for(const auto&r:records)if(!Exists(r.studentId)&&!InsertOrReplace(r,error))return false;return true;}
 bool StudentDatabase::InsertOrReplace(const StudentRecord&r,std::wstring&e){if(!g.open||r.studentId.empty()){e=L"A student ID is required.";return false;}Rows next=g.students;auto i=std::find_if(next.begin(),next.end(),[&](const Row&x){return CI(Get(x,0),r.studentId);});if(i==next.end())next.push_back(StudentRow(r));else *i=StudentRow(r);if(!Save(L"students.txt",kStudentHeader,next,e))return false;g.students.swap(next);return true;}
-bool StudentDatabase::UpdateRecord(const std::wstring&old,const StudentRecord&r,std::wstring&e){if(!g.open){e=L"Text storage is not open.";return false;}Rows next=g.students;auto i=std::find_if(next.begin(),next.end(),[&](const Row&x){return CI(Get(x,0),old);});if(i==next.end()){e=L"Student record not found.";return false;}if(!CI(old,r.studentId)&&std::any_of(next.begin(),next.end(),[&](const Row&x){return CI(Get(x,0),r.studentId);})){e=L"A student with that ID already exists.";return false;}*i=StudentRow(r);if(!Save(L"students.txt",kStudentHeader,next,e))return false;g.students.swap(next);if(!CI(old,r.studentId)){auto cascade=[&](Rows&rows,size_t col){for(auto&x:rows)if(CI(Get(x,col),old))x[col]=r.studentId;};Rows gr=g.grades,at=g.attendance,ids=g.ids,ach=g.achievements;cascade(gr,1);cascade(at,1);cascade(ids,0);cascade(ach,1);if(!Save(L"grades.txt",kGradeHeader,gr,e)||!Save(L"attendance.txt",kAttendanceHeader,at,e)||!Save(L"digital_student_ids.txt",kIdHeader,ids,e)||!Save(L"student_achievements.txt",kAchievementHeader,ach,e))return false;g.grades.swap(gr);g.attendance.swap(at);g.ids.swap(ids);g.achievements.swap(ach);}return true;}
-bool StudentDatabase::DeleteRecord(const std::wstring&id,std::wstring&e){if(HasGrades(id)||std::any_of(g.attendance.begin(),g.attendance.end(),[&](const Row&r){return CI(Get(r,1),id);})){e=L"This student has linked academic or attendance history and cannot be deleted.";return false;}Rows st=g.students,ids=g.ids,ach=g.achievements;auto remove=[&](Rows&v,size_t c){v.erase(std::remove_if(v.begin(),v.end(),[&](const Row&r){return CI(Get(r,c),id);}),v.end());};remove(st,0);if(st.size()==g.students.size()){e=L"Student record not found.";return false;}remove(ids,0);remove(ach,1);if(!Save(L"students.txt",kStudentHeader,st,e)||!Save(L"digital_student_ids.txt",kIdHeader,ids,e)||!Save(L"student_achievements.txt",kAchievementHeader,ach,e))return false;g.students.swap(st);g.ids.swap(ids);g.achievements.swap(ach);return true;}
+bool StudentDatabase::UpdateRecord(const std::wstring& oldStudentId, const StudentRecord& record, std::wstring& error)
+{
+    if (!g.open) { error = L"Text storage is not open."; return false; }
+    if (record.studentId.empty()) { error = L"A student ID is required."; return false; }
+    Rows students = g.students;
+    auto student = std::find_if(students.begin(), students.end(), [&](const Row& row) { return CI(Get(row, 0), oldStudentId); });
+    if (student == students.end()) { error = L"Student record not found."; return false; }
+    if (!CI(oldStudentId, record.studentId) && std::any_of(students.begin(), students.end(), [&](const Row& row) { return CI(Get(row, 0), record.studentId); }))
+    { error = L"A student with that ID already exists."; return false; }
+    *student = StudentRow(record);
+    if (!Save(L"students.txt", kStudentHeader, students, error)) return false;
+    g.students.swap(students);
+
+    if (!CI(oldStudentId, record.studentId))
+    {
+        auto cascade = [&](Rows& rows, size_t column) { for (auto& row : rows) if (CI(Get(row, column), oldStudentId)) row[column] = record.studentId; };
+        Rows grades = g.grades, attendance = g.attendance, ids = g.ids, achievements = g.achievements;
+        Rows documentRequests = g.documentRequests, lostFoundItems = g.lostFoundItems, lostFoundClaims = g.lostFoundClaims;
+        cascade(grades, 1); cascade(attendance, 1); cascade(ids, 0); cascade(achievements, 1);
+        cascade(documentRequests, 1); cascade(lostFoundItems, 1); cascade(lostFoundClaims, 2);
+        if (!Save(L"grades.txt", kGradeHeader, grades, error) ||
+            !Save(L"attendance.txt", kAttendanceHeader, attendance, error) ||
+            !Save(L"digital_student_ids.txt", kIdHeader, ids, error) ||
+            !Save(L"student_achievements.txt", kAchievementHeader, achievements, error) ||
+            !Save(L"document_requests.txt", kDocumentRequestHeader, documentRequests, error) ||
+            !Save(L"lost_found_items.txt", kLostFoundHeader, lostFoundItems, error) ||
+            !Save(L"lost_found_claims.txt", kLostFoundClaimHeader, lostFoundClaims, error)) return false;
+        g.grades.swap(grades); g.attendance.swap(attendance); g.ids.swap(ids); g.achievements.swap(achievements);
+        g.documentRequests.swap(documentRequests); g.lostFoundItems.swap(lostFoundItems); g.lostFoundClaims.swap(lostFoundClaims);
+    }
+    return true;
+}
+bool StudentDatabase::DeleteRecord(const std::wstring& studentId, std::wstring& error)
+{
+    auto hasServiceReferences = [&]()
+    {
+        return std::any_of(g.documentRequests.begin(), g.documentRequests.end(), [&](const Row& row) { return CI(Get(row, 1), studentId); }) ||
+            std::any_of(g.lostFoundItems.begin(), g.lostFoundItems.end(), [&](const Row& row) { return CI(Get(row, 1), studentId); }) ||
+            std::any_of(g.lostFoundClaims.begin(), g.lostFoundClaims.end(), [&](const Row& row) { return CI(Get(row, 2), studentId); });
+    };
+    if (HasGrades(studentId) || std::any_of(g.attendance.begin(), g.attendance.end(), [&](const Row& row) { return CI(Get(row, 1), studentId); }) || hasServiceReferences())
+    { error = L"This student has linked academic, attendance, or service history and cannot be deleted."; return false; }
+    Rows students = g.students, ids = g.ids, achievements = g.achievements;
+    auto remove = [&](Rows& rows, size_t column) { rows.erase(std::remove_if(rows.begin(), rows.end(), [&](const Row& row) { return CI(Get(row, column), studentId); }), rows.end()); };
+    auto originalSize = students.size(); remove(students, 0);
+    if (students.size() == originalSize) { error = L"Student record not found."; return false; }
+    remove(ids, 0); remove(achievements, 1);
+    if (!Save(L"students.txt", kStudentHeader, students, error) || !Save(L"digital_student_ids.txt", kIdHeader, ids, error) || !Save(L"student_achievements.txt", kAchievementHeader, achievements, error)) return false;
+    g.students.swap(students); g.ids.swap(ids); g.achievements.swap(achievements); return true;
+}
 bool StudentDatabase::Exists(const std::wstring&id)const{return std::any_of(g.students.begin(),g.students.end(),[&](const Row&r){return CI(Get(r,0),id);});}
 std::vector<StudentRecord> StudentDatabase::LoadAll()const{std::vector<StudentRecord>v;for(auto&r:g.students)v.push_back(Student(r));std::sort(v.begin(),v.end(),[](auto&a,auto&b){return ToLower(a.fullName)<ToLower(b.fullName);});return v;}
 std::vector<StudentRecord> StudentDatabase::Search(const std::wstring&t,const std::wstring&p,const std::wstring&y,const std::wstring&s)const{std::vector<StudentRecord>v;for(auto&r:g.students){auto x=Student(r);if(!t.empty()&&!Has(x.studentId,t)&&!Has(x.fullName,t)&&!Has(x.email,t)&&!Has(x.program,t))continue;if(!p.empty()&&!CI(x.program,p))continue;if(!y.empty()&&!CI(x.yearLevel,y))continue;if(!s.empty()&&!CI(x.academicStatus,s))continue;v.push_back(x);}std::sort(v.begin(),v.end(),[](auto&a,auto&b){return ToLower(a.fullName)<ToLower(b.fullName);});return v;}
@@ -198,8 +399,8 @@ bool StudentDatabase::AddAchievement(AchievementRecord&r,std::wstring&e){if(!Val
 bool StudentDatabase::UpdateAchievement(const AchievementRecord&r,std::wstring&e){if(r.achievementId<=0||!ValidAchievement(r,e)||!Exists(r.studentId))return false;Rows n=g.achievements;auto i=std::find_if(n.begin(),n.end(),[&](auto&x){return Num(x,0)==r.achievementId;});if(i==n.end()){e=L"Achievement record not found.";return false;}*i=AchievementRow(r);if(!Save(L"student_achievements.txt",kAchievementHeader,n,e))return false;g.achievements.swap(n);return true;}
 bool StudentDatabase::DeleteAchievement(int64_t id,std::wstring&e){Rows n=g.achievements;auto z=n.size();n.erase(std::remove_if(n.begin(),n.end(),[&](auto&r){return Num(r,0)==id;}),n.end());if(n.size()==z){e=L"Achievement record not found.";return false;}if(!Save(L"student_achievements.txt",kAchievementHeader,n,e))return false;g.achievements.swap(n);return true;}
 
-bool StudentDatabase::AddActivityLog(const ActivityLogRecord&r,std::wstring&e){if(r.accountId.empty()||r.username.empty()||(r.role!=L"Admin"&&r.role!=L"Teacher"&&r.role!=L"Student")||r.action.empty()||r.module.empty()){e=L"Activity log identity, role, action, and module are required.";return false;}if(r.accountId.size()>128||r.username.size()>128||r.action.size()>160||r.module.size()>80||r.details.size()>1500){e=L"Activity log data exceeds the permitted length.";return false;}Rows n=g.logs;n.push_back({N(NextId(n)),r.accountId,r.username,r.role,r.action,r.module,r.details,r.createdAt.empty()?CurrentUtc():r.createdAt});if(!Save(L"activity_logs.txt",kLogHeader,n,e))return false;g.logs.swap(n);return true;}
-std::vector<ActivityLogRecord> StudentDatabase::SearchActivityLogs(const std::wstring&u,const std::wstring&a,const std::wstring&role,const std::wstring&module,const std::wstring&from,const std::wstring&to,bool newest,std::wstring&e)const{std::vector<ActivityLogRecord>v;e.clear();if((!from.empty()&&!IsValidDate(from))||(!to.empty()&&!IsValidDate(to))){e=L"Activity log date filter is invalid.";return v;}for(auto&r:g.logs){auto date=Get(r,7);if(!u.empty()&&!Has(Get(r,2),u))continue;if(!a.empty()&&!Has(Get(r,4),a)&&!Has(Get(r,5),a)&&!Has(Get(r,6),a))continue;if((role==L"Admin"||role==L"Teacher"||role==L"Student")&&Get(r,3)!=role)continue;if(!module.empty()&&!CI(Get(r,5),module))continue;if(!from.empty()&&date.substr(0,10)<from)continue;if(!to.empty()&&date.substr(0,10)>to)continue;ActivityLogRecord x;x.logId=Num(r,0);x.accountId=Get(r,1);x.username=Get(r,2);x.role=Get(r,3);x.action=Get(r,4);x.module=Get(r,5);x.details=Get(r,6);x.createdAt=date;v.push_back(x);}std::sort(v.begin(),v.end(),[newest](auto&a,auto&b){return newest?a.createdAt>b.createdAt:a.createdAt<b.createdAt;});return v;}
+bool StudentDatabase::AddActivityLog(const ActivityLogRecord&r,std::wstring&e){if(r.accountId.empty()||r.username.empty()||(r.role!=L"Admin"&&r.role!=L"Teacher"&&r.role!=L"Student"&&r.role!=L"Registrar")||r.action.empty()||r.module.empty()){e=L"Activity log identity, role, action, and module are required.";return false;}if(r.accountId.size()>128||r.username.size()>128||r.action.size()>160||r.module.size()>80||r.details.size()>1500){e=L"Activity log data exceeds the permitted length.";return false;}Rows n=g.logs;n.push_back({N(NextId(n)),r.accountId,r.username,r.role,r.action,r.module,r.details,r.createdAt.empty()?CurrentUtc():r.createdAt});if(!Save(L"activity_logs.txt",kLogHeader,n,e))return false;g.logs.swap(n);return true;}
+std::vector<ActivityLogRecord> StudentDatabase::SearchActivityLogs(const std::wstring&u,const std::wstring&a,const std::wstring&role,const std::wstring&module,const std::wstring&from,const std::wstring&to,bool newest,std::wstring&e)const{std::vector<ActivityLogRecord>v;e.clear();if((!from.empty()&&!IsValidDate(from))||(!to.empty()&&!IsValidDate(to))){e=L"Activity log date filter is invalid.";return v;}for(auto&r:g.logs){auto date=Get(r,7);if(!u.empty()&&!Has(Get(r,2),u))continue;if(!a.empty()&&!Has(Get(r,4),a)&&!Has(Get(r,5),a)&&!Has(Get(r,6),a))continue;if((role==L"Admin"||role==L"Teacher"||role==L"Student"||role==L"Registrar")&&Get(r,3)!=role)continue;if(!module.empty()&&!CI(Get(r,5),module))continue;if(!from.empty()&&date.substr(0,10)<from)continue;if(!to.empty()&&date.substr(0,10)>to)continue;ActivityLogRecord x;x.logId=Num(r,0);x.accountId=Get(r,1);x.username=Get(r,2);x.role=Get(r,3);x.action=Get(r,4);x.module=Get(r,5);x.details=Get(r,6);x.createdAt=date;v.push_back(x);}std::sort(v.begin(),v.end(),[newest](auto&a,auto&b){return newest?a.createdAt>b.createdAt:a.createdAt<b.createdAt;});return v;}
 
 bool StudentDatabase::AddGrade(const GradeRecord&r,std::wstring&e){if(!Exists(r.studentId)){e=L"Student ID does not exist in student records.";return false;}if(GradeExists(r.studentId,r.subjectCode,r.semester,r.academicYear)){e=L"A grade entry for this subject and term already exists.";return false;}GradeRecord x=r;x.gradeId=NextId(g.grades);x.createdAt=x.updatedAt=CurrentUtc();Rows n=g.grades;n.push_back(GradeRow(x));if(!Save(L"grades.txt",kGradeHeader,n,e))return false;g.grades.swap(n);return true;}
 bool StudentDatabase::UpdateGrade(const GradeRecord&r,std::wstring&e){if(GradeExists(r.studentId,r.subjectCode,r.semester,r.academicYear,r.gradeId)){e=L"Another grade entry for this subject and term already exists.";return false;}Rows n=g.grades;auto i=std::find_if(n.begin(),n.end(),[&](auto&x){return Num(x,0)==r.gradeId;});if(i==n.end()){e=L"Grade record not found.";return false;}GradeRecord x=r;x.createdAt=Get(*i,9);x.updatedAt=CurrentUtc();*i=GradeRow(x);if(!Save(L"grades.txt",kGradeHeader,n,e))return false;g.grades.swap(n);return true;}
@@ -576,6 +777,235 @@ bool StudentDatabase::ReviewTeacherRequest(int64_t requestId, bool approve, cons
     if (!Save(L"teacher_requests.txt", kRequestHeader, next, error)) return false;
     g.requests.swap(next);
     return true;
+}
+
+bool StudentDatabase::AddDocumentRequest(DocumentRequestRecord& request, const Account& actor, std::wstring& error)
+{
+    error.clear();
+    if (!g.open) { error = L"Text storage is not open."; return false; }
+    std::wstring studentId, studentName;
+    if (!StudentActor(actor, studentId, studentName, error)) return false;
+    if (!ValidDocumentType(request.documentType) || request.purpose.empty() ||
+        std::all_of(request.purpose.begin(), request.purpose.end(), [](wchar_t character) { return iswspace(character) != 0; }) || !Fits(request.purpose, 2000) ||
+        request.remarks.size() > 2000 || (!request.requestDate.empty() && !IsValidDate(request.requestDate)))
+    { error = L"Choose a supported document type, enter a purpose, and provide valid request details."; return false; }
+    if (std::any_of(g.documentRequests.begin(), g.documentRequests.end(), [&](const Row& row) {
+        return CI(Get(row, 1), studentId) && CI(Get(row, 3), request.documentType) && OneOf(Get(row, 6), {L"Pending",L"Processing",L"Ready for Release"}); }))
+    { error = L"An active request for this document type already exists."; return false; }
+    request.requestId = UniqueTextId(g.documentRequests);
+    if (request.requestId.empty()) { error = L"Could not generate a unique document request ID."; return false; }
+    request.studentId = studentId; request.studentName = studentName;
+    request.requestDate = request.requestDate.empty() ? CurrentDateIso() : request.requestDate;
+    request.status = L"Pending"; request.submittedAt = request.updatedAt = CurrentUtc();
+    request.processedBy.clear(); request.processedAt.clear(); request.releasedAt.clear();
+    Rows next = g.documentRequests; next.push_back(DocumentRequestRow(request));
+    if (!Save(L"document_requests.txt", kDocumentRequestHeader, next, error)) return false;
+    g.documentRequests.swap(next); return true;
+}
+
+bool StudentDatabase::UpdateDocumentRequest(const DocumentRequestRecord& request, const Account& actor, std::wstring& error)
+{
+    error.clear(); if (!g.open) { error = L"Text storage is not open."; return false; }
+    if (!ValidDocumentProcessor(actor, error)) return false;
+    if (request.requestId.empty() || !ValidDocumentStatus(request.status) || request.remarks.size() > 2000)
+    { error = L"A valid request ID, status, and remarks are required."; return false; }
+    if (CI(request.status, L"Rejected") && std::all_of(request.remarks.begin(), request.remarks.end(), [](wchar_t character) { return iswspace(character) != 0; }))
+    { error = L"An explanation in administrator remarks is required before rejecting a document request."; return false; }
+    Rows next = g.documentRequests;
+    auto it = std::find_if(next.begin(), next.end(), [&](const Row& row) { return CI(Get(row, 0), request.requestId); });
+    if (it == next.end()) { error = L"Document request not found."; return false; }
+    const std::wstring oldStatus = Get(*it, 6), newStatus = request.status;
+    bool transition = CI(oldStatus, newStatus) ||
+        (CI(oldStatus,L"Pending") && OneOf(newStatus,{L"Processing",L"Rejected"})) ||
+        (CI(oldStatus,L"Processing") && OneOf(newStatus,{L"Ready for Release",L"Rejected"})) ||
+        (CI(oldStatus,L"Ready for Release") && OneOf(newStatus,{L"Released",L"Rejected"}));
+    if (!transition) { error = L"That document request status transition is not allowed."; return false; }
+    (*it)[6] = newStatus; (*it)[7] = request.remarks; (*it)[9] = CurrentUtc();
+    if (!CI(oldStatus, newStatus)) { (*it)[10] = actor.accountId; (*it)[11] = CurrentUtc(); }
+    if (CI(newStatus, L"Released") && Get(*it, 12).empty()) (*it)[12] = CurrentUtc();
+    if (!Save(L"document_requests.txt", kDocumentRequestHeader, next, error)) return false;
+    g.documentRequests.swap(next); return true;
+}
+
+std::vector<DocumentRequestRecord> StudentDatabase::GetDocumentRequests(const Account& actor, std::wstring& error) const
+{
+    error.clear(); std::vector<DocumentRequestRecord> result;
+    if (!g.open) { error = L"Text storage is not open."; return result; }
+    std::wstring studentId, name; const bool admin = actor.active && !actor.accountId.empty() && (actor.role == Role::Admin || actor.role == Role::Registrar);
+    if (!admin && !StudentActor(actor, studentId, name, error)) return result;
+    for (const auto& row : g.documentRequests) if (admin || CI(Get(row, 1), studentId)) result.push_back(DocumentRequest(row));
+    std::sort(result.begin(), result.end(), [](const auto& a, const auto& b) { return a.submittedAt > b.submittedAt; });
+    return result;
+}
+
+const DocumentRequestRecord* StudentDatabase::FindDocumentRequest(const std::wstring& requestId, const Account& actor, std::wstring& error) const
+{
+    static thread_local DocumentRequestRecord result;
+    error.clear(); if (!g.open) { error = L"Text storage is not open."; return nullptr; }
+    std::wstring studentId, name; const bool admin = actor.active && !actor.accountId.empty() && (actor.role == Role::Admin || actor.role == Role::Registrar);
+    if (!admin && !StudentActor(actor, studentId, name, error)) return nullptr;
+    auto it = std::find_if(g.documentRequests.begin(), g.documentRequests.end(), [&](const Row& row) { return CI(Get(row, 0), requestId) && (admin || CI(Get(row, 1), studentId)); });
+    if (it == g.documentRequests.end()) { error = L"Document request not found."; return nullptr; }
+    result = DocumentRequest(*it); return &result;
+}
+
+bool StudentDatabase::AddLostFoundItem(LostFoundRecord& item, const Account& actor, std::wstring& error)
+{
+    error.clear(); if (!g.open) { error = L"Text storage is not open."; return false; }
+    std::wstring studentId, studentName; if (!StudentActor(actor, studentId, studentName, error)) return false;
+    if (item.itemName.empty() || item.itemName.size() > 160 || !ValidLostFoundCategory(item.category) ||
+        item.description.empty() || item.description.size() > 3000 || !OneOf(item.reportType,{L"Lost",L"Found"}) ||
+        item.location.empty() || item.location.size() > 240 || !IsValidDate(item.incidentDate) || item.imagePath.size() > 2048)
+    { error = L"Complete the item name, supported category, description, report type, location, and valid incident date."; return false; }
+    item.itemId = UniqueTextId(g.lostFoundItems);
+    if (item.itemId.empty()) { error = L"Could not generate a unique lost-and-found item ID."; return false; }
+    item.reportedBy = studentId; item.reporterName = studentName; item.status = L"Reported";
+    item.createdAt = item.updatedAt = CurrentUtc(); item.resolvedAt.clear();
+    Rows next = g.lostFoundItems; next.push_back(LostFoundRow(item));
+    if (!Save(L"lost_found_items.txt", kLostFoundHeader, next, error)) return false;
+    g.lostFoundItems.swap(next); return true;
+}
+
+bool StudentDatabase::UpdateLostFoundItem(const LostFoundRecord& item, const Account& actor, std::wstring& error)
+{
+    error.clear(); if (!g.open) { error = L"Text storage is not open."; return false; }
+    if (!ValidAdminActor(actor, error)) return false;
+    if (item.itemId.empty() || item.itemName.empty() || item.itemName.size() > 160 || !ValidLostFoundCategory(item.category) ||
+        item.description.empty() || item.description.size() > 3000 || item.location.empty() || item.location.size() > 240 ||
+        !IsValidDate(item.incidentDate) || item.imagePath.size() > 2048 || !ValidLostFoundStatus(item.status))
+    { error = L"The lost-and-found item contains invalid or incomplete fields."; return false; }
+    Rows next = g.lostFoundItems;
+    auto it = std::find_if(next.begin(), next.end(), [&](const Row& row) { return CI(Get(row, 0), item.itemId); });
+    if (it == next.end()) { error = L"Lost-and-found item not found."; return false; }
+    if (CI(item.reportType,L"Lost") && OneOf(item.status,{L"Available",L"Claim Pending",L"Claimed"}))
+    { error = L"Only a found-item report can be available or claimed."; return false; }
+    if (CI(item.status,L"Claimed") && std::none_of(g.lostFoundClaims.begin(),g.lostFoundClaims.end(),[&](const Row& claim){return CI(Get(claim,1),item.itemId)&&CI(Get(claim,6),L"Approved");}))
+    { error = L"An item can be marked Claimed only after an administrator approves a claim."; return false; }
+    if (OneOf(item.status,{L"Resolved",L"Archived"}) && std::any_of(g.lostFoundClaims.begin(),g.lostFoundClaims.end(),[&](const Row& claim){return CI(Get(claim,1),item.itemId)&&CI(Get(claim,6),L"Pending");}))
+    { error = L"Review or reject all pending claims before resolving or archiving this item."; return false; }
+    const auto oldStatus = Get(*it, 10);
+    bool transition = CI(oldStatus,item.status) ||
+        (CI(oldStatus,L"Reported") && OneOf(item.status,{L"Under Review",L"Available",L"Resolved",L"Archived"})) ||
+        (CI(oldStatus,L"Under Review") && OneOf(item.status,{L"Available",L"Claim Pending",L"Resolved",L"Archived"})) ||
+        (CI(oldStatus,L"Available") && OneOf(item.status,{L"Under Review",L"Claim Pending",L"Resolved",L"Archived"})) ||
+        (CI(oldStatus,L"Claim Pending") && OneOf(item.status,{L"Available",L"Claimed",L"Resolved",L"Archived"})) ||
+        (CI(oldStatus,L"Claimed") && OneOf(item.status,{L"Resolved",L"Archived"})) ||
+        (CI(oldStatus,L"Resolved") && CI(item.status,L"Archived")) ||
+        (CI(oldStatus,L"Open") && OneOf(item.status,{L"Under Review",L"Available",L"Claim Pending",L"Resolved",L"Archived",L"Closed"})) ||
+        (CI(oldStatus,L"Claim Pending") && CI(item.status,L"Open")) ||
+        (CI(oldStatus,L"Resolved") && CI(item.status,L"Closed"));
+    if (!transition) { error = L"That lost-and-found status transition is not allowed."; return false; }
+    (*it)[3]=item.itemName; (*it)[4]=item.category; (*it)[5]=item.description; (*it)[7]=item.location;
+    (*it)[8]=item.incidentDate; (*it)[9]=item.imagePath; (*it)[10]=item.status; (*it)[12]=CurrentUtc();
+    if (OneOf(item.status,{L"Resolved",L"Archived",L"Closed"}) && Get(*it,13).empty()) (*it)[13]=CurrentUtc();
+    if (!OneOf(item.status,{L"Resolved",L"Archived",L"Closed"})) (*it)[13].clear();
+    if (!Save(L"lost_found_items.txt", kLostFoundHeader, next, error)) return false;
+    g.lostFoundItems.swap(next); return true;
+}
+
+std::vector<LostFoundRecord> StudentDatabase::GetLostFoundItems(const Account& actor, std::wstring& error) const
+{
+    error.clear(); std::vector<LostFoundRecord> result;
+    if (!g.open) { error = L"Text storage is not open."; return result; }
+    const bool validActor = actor.active && !actor.accountId.empty() && (actor.role == Role::Admin || actor.role == Role::Student);
+    if (!validActor) { error = L"An active administrator or student account is required."; return result; }
+    if (actor.role == Role::Student) { std::wstring id,name; if (!StudentActor(actor,id,name,error)) return result; }
+    for (const auto& row : g.lostFoundItems) result.push_back(LostFound(row));
+    std::sort(result.begin(), result.end(), [](const auto& a, const auto& b) { return a.createdAt > b.createdAt; });
+    return result;
+}
+
+const LostFoundRecord* StudentDatabase::FindLostFoundItem(const std::wstring& itemId, const Account& actor, std::wstring& error) const
+{
+    static thread_local LostFoundRecord result;
+    error.clear(); if (!g.open) { error = L"Text storage is not open."; return nullptr; }
+    if (!actor.active || actor.accountId.empty() || (actor.role != Role::Admin && actor.role != Role::Student))
+    { error = L"An active administrator or student account is required."; return nullptr; }
+    if (actor.role == Role::Student) { std::wstring id,name; if (!StudentActor(actor,id,name,error)) return nullptr; }
+    auto it = std::find_if(g.lostFoundItems.begin(), g.lostFoundItems.end(), [&](const Row& row) { return CI(Get(row,0),itemId); });
+    if (it == g.lostFoundItems.end()) { error = L"Lost-and-found item not found."; return nullptr; }
+    result = LostFound(*it); return &result;
+}
+
+bool StudentDatabase::AddLostFoundClaim(LostFoundClaimRecord& claim, const Account& actor, std::wstring& error)
+{
+    error.clear(); if (!g.open) { error = L"Text storage is not open."; return false; }
+    std::wstring studentId, studentName; if (!StudentActor(actor,studentId,studentName,error)) return false;
+    if (claim.itemId.empty() || claim.claimDescription.empty() || claim.claimDescription.size() > 2000 || claim.verificationRemarks.size() > 2000)
+    { error = L"Select an item and enter a claim description."; return false; }
+    auto item = std::find_if(g.lostFoundItems.begin(),g.lostFoundItems.end(),[&](const Row& row){return CI(Get(row,0),claim.itemId);});
+    if (item == g.lostFoundItems.end() || !CI(Get(*item,6),L"Found") || !OneOf(Get(*item,10),{L"Reported",L"Under Review",L"Available",L"Claim Pending",L"Open"}))
+    { error = L"This item is not available to claim."; return false; }
+    if (CI(Get(*item,1),studentId)) { error = L"You cannot claim an item you reported."; return false; }
+    if (std::any_of(g.lostFoundClaims.begin(),g.lostFoundClaims.end(),[&](const Row& row){return CI(Get(row,1),claim.itemId)&&CI(Get(row,2),studentId)&&CI(Get(row,6),L"Pending");}))
+    { error = L"You already have a pending claim for this item."; return false; }
+    claim.claimId=UniqueTextId(g.lostFoundClaims); if(claim.claimId.empty()){error=L"Could not generate a unique claim ID.";return false;}
+    claim.claimantStudentId=studentId;claim.claimantName=studentName;claim.status=L"Pending";claim.submittedAt=CurrentUtc();claim.reviewedAt.clear();claim.reviewedBy.clear();
+    Rows next=g.lostFoundClaims;next.push_back(LostFoundClaimRow(claim));
+    Rows nextItems=g.lostFoundItems;
+    auto itemCopy=std::find_if(nextItems.begin(),nextItems.end(),[&](const Row& row){return CI(Get(row,0),claim.itemId);});
+    if(itemCopy!=nextItems.end()&&OneOf(Get(*itemCopy,10),{L"Reported",L"Under Review",L"Available",L"Open"})){(*itemCopy)[10]=L"Claim Pending";(*itemCopy)[12]=CurrentUtc();}
+    if(!Save(L"lost_found_claims.txt",kLostFoundClaimHeader,next,error))return false;
+    if(itemCopy!=nextItems.end())
+    {
+        std::wstring itemError;
+        if(!Save(L"lost_found_items.txt",kLostFoundHeader,nextItems,itemError))
+        {
+            std::wstring rollbackError;
+            error=L"Could not update the item status after saving the claim: "+itemError;
+            if(!Save(L"lost_found_claims.txt",kLostFoundClaimHeader,g.lostFoundClaims,rollbackError))error+=L" Claim rollback also failed: "+rollbackError;
+            return false;
+        }
+    }
+    g.lostFoundClaims.swap(next);g.lostFoundItems.swap(nextItems);return true;
+}
+
+bool StudentDatabase::UpdateLostFoundClaim(const LostFoundClaimRecord& claim, const Account& actor, std::wstring& error)
+{
+    error.clear();if(!g.open){error=L"Text storage is not open.";return false;}if(!ValidAdminActor(actor,error))return false;
+    if(claim.claimId.empty()||!OneOf(claim.status,{L"Approved",L"Rejected"})||claim.verificationRemarks.size()>2000||(CI(claim.status,L"Rejected")&&claim.verificationRemarks.empty()))
+    {error=L"A valid claim ID, review status, and verification remarks are required.";return false;}
+    Rows next=g.lostFoundClaims;auto it=std::find_if(next.begin(),next.end(),[&](const Row& row){return CI(Get(row,0),claim.claimId);});
+    if(it==next.end()){error=L"Lost-and-found claim not found.";return false;}if(!CI(Get(*it,6),L"Pending")){error=L"This claim has already been reviewed.";return false;}
+    auto item=std::find_if(g.lostFoundItems.begin(),g.lostFoundItems.end(),[&](const Row& row){return CI(Get(row,0),Get(*it,1));});
+    if(item==g.lostFoundItems.end()||OneOf(Get(*item,10),{L"Resolved",L"Closed"})){error=L"The related item is no longer available for review.";return false;}
+    if(CI(claim.status,L"Approved")&&CI(Get(*item,1),claim.claimantStudentId)){error=L"An item reporter cannot approve their own claim.";return false;}
+    if(CI(claim.status,L"Approved")&&std::any_of(g.lostFoundClaims.begin(),g.lostFoundClaims.end(),[&](const Row& row){return !CI(Get(row,0),claim.claimId)&&CI(Get(row,1),Get(*it,1))&&CI(Get(row,6),L"Approved");}))
+    {error=L"Another claim for this item has already been approved.";return false;}
+    (*it)[5]=claim.verificationRemarks;(*it)[6]=claim.status;(*it)[8]=CurrentUtc();(*it)[9]=actor.accountId;
+    Rows nextItems=g.lostFoundItems;
+    auto itemCopy=std::find_if(nextItems.begin(),nextItems.end(),[&](const Row& row){return CI(Get(row,0),Get(*it,1));});
+    if(itemCopy!=nextItems.end())
+    {
+        if(CI(claim.status,L"Approved")){(*itemCopy)[10]=L"Claimed";(*itemCopy)[12]=CurrentUtc();}
+        else
+        {
+            const bool otherPending=std::any_of(next.begin(),next.end(),[&](const Row& row){return !CI(Get(row,0),claim.claimId)&&CI(Get(row,1),Get(*it,1))&&CI(Get(row,6),L"Pending");});
+            if(!otherPending&&CI(Get(*itemCopy,10),L"Claim Pending")){(*itemCopy)[10]=L"Available";(*itemCopy)[12]=CurrentUtc();}
+        }
+    }
+    if(!Save(L"lost_found_claims.txt",kLostFoundClaimHeader,next,error))return false;
+    if(itemCopy!=nextItems.end())
+    {
+        std::wstring itemError;
+        if(!Save(L"lost_found_items.txt",kLostFoundHeader,nextItems,itemError))
+        {
+            std::wstring rollbackError;
+            error=L"Could not update the item status after reviewing the claim: "+itemError;
+            if(!Save(L"lost_found_claims.txt",kLostFoundClaimHeader,g.lostFoundClaims,rollbackError))error+=L" Claim rollback also failed: "+rollbackError;
+            return false;
+        }
+    }
+    g.lostFoundClaims.swap(next);g.lostFoundItems.swap(nextItems);return true;
+}
+
+std::vector<LostFoundClaimRecord> StudentDatabase::GetLostFoundClaims(const Account& actor, std::wstring& error) const
+{
+    error.clear();std::vector<LostFoundClaimRecord> result;if(!g.open){error=L"Text storage is not open.";return result;}
+    const bool admin=actor.active&&!actor.accountId.empty()&&actor.role==Role::Admin;std::wstring studentId,name;
+    if(!admin&&!StudentActor(actor,studentId,name,error))return result;
+    for(const auto& row:g.lostFoundClaims)if(admin||CI(Get(row,2),studentId))result.push_back(LostFoundClaim(row));
+    std::sort(result.begin(),result.end(),[](const auto& a,const auto& b){return a.submittedAt>b.submittedAt;});return result;
 }
 
 } // namespace dfcamclp

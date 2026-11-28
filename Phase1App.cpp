@@ -234,6 +234,8 @@ namespace dfcamclp
 		pageTeacherManagement_ = CreateWindowExW(0, L"STATIC", L"", WS_CHILD, 0, 0, 1200, 720, window_, nullptr, instance_, nullptr);
 		pageTeacherForm_ = CreateWindowExW(0, L"STATIC", L"", WS_CHILD, 0, 0, 1200, 720, window_, nullptr, instance_, nullptr);
 		pageAdminApproval_ = CreateWindowExW(0, L"STATIC", L"", WS_CHILD, 0, 0, 1200, 720, window_, nullptr, instance_, nullptr);
+		pageDocumentRequests_ = CreateWindowExW(0, L"STATIC", L"", WS_CHILD, 0, 0, 1200, 720, window_, nullptr, instance_, nullptr);
+		pageLostFound_ = CreateWindowExW(0, L"STATIC", L"", WS_CHILD, 0, 0, 1200, 720, window_, nullptr, instance_, nullptr);
 
 		BuildSidebar(pageSidebar_);
 		BuildLoginPage(pageLogin_);
@@ -268,9 +270,11 @@ namespace dfcamclp
 		BuildTeacherManagementPage(pageTeacherManagement_);
 		BuildTeacherFormPage(pageTeacherForm_);
 		BuildAdminApprovalPage(pageAdminApproval_);
+		BuildDocumentRequestsPage(pageDocumentRequests_);
+		BuildLostFoundPage(pageLostFound_);
 
 		// Record original control positions for responsive scaling
-		for (HWND page : { pageSidebar_, pageLogin_, pageRegister_, pageSetup_, pageDashboard_, pageRecords_, pageStudentForm_, pageGrades_, pageGradeForm_, pageStudentGrades_, pageAnalytics_, pageAttendance_, pageAttendForm_, pageStudentAttend_, pageRanking_, pageStudentRanking_, pageReportCard_, pageStudentReportCard_, pageDigitalId_, pageMyDigitalId_, pageAdminPortfolio_, pageStudentPortfolio_, pageAchievementForm_, pageActivityLogs_, pageTeacherDashboard_, pageTeacherStudents_, pageTeacherChangePass_, pageTeacherProfile_, pageTeacherRequests_, pageTeacherHistory_, pageTeacherManagement_, pageTeacherForm_, pageAdminApproval_ })
+		for (HWND page : { pageSidebar_, pageLogin_, pageRegister_, pageSetup_, pageDashboard_, pageRecords_, pageStudentForm_, pageGrades_, pageGradeForm_, pageStudentGrades_, pageAnalytics_, pageAttendance_, pageAttendForm_, pageStudentAttend_, pageRanking_, pageStudentRanking_, pageReportCard_, pageStudentReportCard_, pageDigitalId_, pageMyDigitalId_, pageAdminPortfolio_, pageStudentPortfolio_, pageAchievementForm_, pageActivityLogs_, pageDocumentRequests_, pageLostFound_, pageTeacherDashboard_, pageTeacherStudents_, pageTeacherChangePass_, pageTeacherProfile_, pageTeacherRequests_, pageTeacherHistory_, pageTeacherManagement_, pageTeacherForm_, pageAdminApproval_ })
 		{
 			if (page)
 				RecordOriginalRects(page);
@@ -286,7 +290,7 @@ namespace dfcamclp
 			page == pageAttendance_ || page == pageAttendForm_ || page == pageStudentAttend_ ||
 			page == pageRanking_ || page == pageStudentRanking_ ||
 			page == pageReportCard_ || page == pageStudentReportCard_ || page == pageDigitalId_ || page == pageMyDigitalId_ ||
-			page == pageAdminPortfolio_ || page == pageStudentPortfolio_ || page == pageAchievementForm_ || page == pageActivityLogs_ ||
+			page == pageAdminPortfolio_ || page == pageStudentPortfolio_ || page == pageAchievementForm_ || page == pageActivityLogs_ || page == pageDocumentRequests_ || page == pageLostFound_ ||
 			page == pageTeacherDashboard_ || page == pageTeacherStudents_ || page == pageTeacherChangePass_ || page == pageTeacherProfile_ || page == pageTeacherRequests_ || page == pageTeacherHistory_ || page == pageTeacherManagement_ || page == pageTeacherForm_ || page == pageAdminApproval_);
 
 		ShowWindow(pageLogin_, SW_HIDE);
@@ -312,6 +316,8 @@ namespace dfcamclp
 		ShowWindow(pageStudentPortfolio_, SW_HIDE);
 		ShowWindow(pageAchievementForm_, SW_HIDE);
 		ShowWindow(pageActivityLogs_, SW_HIDE);
+		if (pageDocumentRequests_) ShowWindow(pageDocumentRequests_, SW_HIDE);
+		if (pageLostFound_) ShowWindow(pageLostFound_, SW_HIDE);
 		if (pageTeacherDashboard_) ShowWindow(pageTeacherDashboard_, SW_HIDE);
 		if (pageTeacherStudents_) ShowWindow(pageTeacherStudents_, SW_HIDE);
 		if (pageTeacherChangePass_) ShowWindow(pageTeacherChangePass_, SW_HIDE);
@@ -349,6 +355,7 @@ namespace dfcamclp
 		{
 			bool admin = (hasCurrentAccount_ && currentAccount_.role == Role::Admin);
 			bool teacher = (hasCurrentAccount_ && currentAccount_.role == Role::Teacher);
+			bool registrar = (hasCurrentAccount_ && currentAccount_.role == Role::Registrar);
 
 			HWND recBtn = GetDlgItem(window_, IDC_DASH_STUDENT_RECORDS);
 			if (recBtn) ShowWindow(recBtn, admin ? SW_SHOW : SW_HIDE);
@@ -360,6 +367,10 @@ namespace dfcamclp
 			if (teacherBtn) ShowWindow(teacherBtn, admin ? SW_SHOW : SW_HIDE);
 			HWND approvalBtn = GetDlgItem(window_, IDC_NAV_APPROVAL_REQUESTS);
 			if (approvalBtn) ShowWindow(approvalBtn, admin ? SW_SHOW : SW_HIDE);
+			HWND documentRequestsBtn = GetDlgItem(window_, IDC_NAV_DOCUMENT_REQUESTS);
+			if (documentRequestsBtn) ShowWindow(documentRequestsBtn, (admin || registrar || (!teacher && hasCurrentAccount_)) ? SW_SHOW : SW_HIDE);
+			HWND lostFoundBtn = GetDlgItem(window_, IDC_NAV_LOST_FOUND);
+			if (lostFoundBtn) ShowWindow(lostFoundBtn, (admin || (hasCurrentAccount_ && currentAccount_.role == Role::Student)) ? SW_SHOW : SW_HIDE);
 			HWND teacherDashBtn = GetDlgItem(window_, IDC_NAV_TEACHER_DASHBOARD);
 			if (teacherDashBtn) ShowWindow(teacherDashBtn, SW_HIDE);
 
@@ -381,17 +392,17 @@ namespace dfcamclp
 			if (signedInLbl) ShowWindow(signedInLbl, SW_SHOW);
 
 			HWND gBtn = GetDlgItem(window_, IDC_NAV_GRADES);
-			if (gBtn) ShowWindow(gBtn, teacher ? SW_HIDE : SW_SHOW);
+			if (gBtn) ShowWindow(gBtn, (teacher || registrar) ? SW_HIDE : SW_SHOW);
 			HWND aBtn = GetDlgItem(window_, IDC_NAV_ATTENDANCE);
-			if (aBtn) ShowWindow(aBtn, teacher ? SW_HIDE : SW_SHOW);
+			if (aBtn) ShowWindow(aBtn, (teacher || registrar) ? SW_HIDE : SW_SHOW);
 			HWND rkBtn = GetDlgItem(window_, IDC_NAV_RANKING);
-			if (rkBtn) ShowWindow(rkBtn, teacher ? SW_HIDE : SW_SHOW);
+			if (rkBtn) ShowWindow(rkBtn, (teacher || registrar) ? SW_HIDE : SW_SHOW);
 			HWND rcBtn2 = GetDlgItem(window_, IDC_NAV_REPORTS);
-			if (rcBtn2) ShowWindow(rcBtn2, teacher ? SW_HIDE : SW_SHOW);
+			if (rcBtn2) ShowWindow(rcBtn2, (teacher || registrar) ? SW_HIDE : SW_SHOW);
 			HWND idBtn = GetDlgItem(window_, IDC_NAV_DIGITAL_ID);
-			if (idBtn) ShowWindow(idBtn, teacher ? SW_HIDE : SW_SHOW);
+			if (idBtn) ShowWindow(idBtn, (teacher || registrar) ? SW_HIDE : SW_SHOW);
 			HWND pBtn = GetDlgItem(window_, IDC_NAV_PORTFOLIO);
-			if (pBtn) ShowWindow(pBtn, teacher ? SW_HIDE : SW_SHOW);
+			if (pBtn) ShowWindow(pBtn, (teacher || registrar) ? SW_HIDE : SW_SHOW);
 		}
 
 		RedrawWindow(window_, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_UPDATENOW);
@@ -438,6 +449,8 @@ namespace dfcamclp
 		Button(window_, parent, IDC_NAV_ACTIVITY_LOGS, L"Activity Logs", 18, 452, 194, 32, regularFont_);
 		Button(window_, parent, IDC_NAV_TEACHER_MANAGEMENT, L"Teacher Accounts", 18, 492, 194, 32, regularFont_);
 		Button(window_, parent, IDC_NAV_APPROVAL_REQUESTS, L"Approval Requests", 18, 532, 194, 32, regularFont_);
+		Button(window_, parent, IDC_NAV_DOCUMENT_REQUESTS, L"Document Requests", 18, 566, 194, 26, regularFont_);
+		Button(window_, parent, IDC_NAV_LOST_FOUND, L"Lost & Found", 18, 596, 194, 26, regularFont_);
 		Button(window_, parent, IDC_NAV_TEACHER_DASHBOARD, L"Teacher Portal", 18, 132, 194, 32, regularFont_);
 
 		// Teacher navigation buttons
@@ -447,9 +460,9 @@ namespace dfcamclp
 		Button(window_, parent, IDC_TEACHER_NAV_PROFILE, L"Teacher Profile", 18, 268, 194, 36, regularFont_);
 		Button(window_, parent, IDC_TEACHER_NAV_CHANGE_PASS, L"Change Password", 18, 312, 194, 36, regularFont_);
 
-		Label(window_, parent, 1411, L"Signed in as:", 22, 595, 186, 18, regularFont_);
-		Label(window_, parent, IDC_DASH_USER_INFO, L"", 22, 615, 186, 22, mediumFont_);
-		Button(window_, parent, IDC_DASH_LOGOUT, L"Log Out", 18, 648, 194, 36, regularFont_);
+		Label(window_, parent, 1411, L"Signed in as:", 22, 626, 186, 18, regularFont_);
+		Label(window_, parent, IDC_DASH_USER_INFO, L"", 22, 646, 186, 22, mediumFont_);
+		Button(window_, parent, IDC_DASH_LOGOUT, L"Log Out", 18, 674, 194, 36, regularFont_);
 	}
 
 	void Application::BuildLoginPage(HWND parent)
@@ -558,6 +571,234 @@ namespace dfcamclp
 		// System details card
 		Label(window_, parent, 1424, L"System Information & Shortcuts", 280, 275, 400, 24, headerFont_);
 		Label(window_, parent, 1405, L"", 280, 310, 850, 280, regularFont_);
+		BuildAdminCommandCenter(parent);
+	}
+
+	void Application::BuildAdminCommandCenter(HWND parent)
+	{
+		Label(window_, parent, IDC_DASH_ADMIN_TITLE, L"Administrative Command Center", 260, 22, 620, 36, titleFont_);
+		Label(window_, parent, IDC_DASH_ADMIN_GREETING, L"", 262, 60, 500, 20, mediumFont_);
+		Label(window_, parent, IDC_DASH_ADMIN_DATE, L"", 930, 35, 230, 24, regularFont_);
+		Label(window_, parent, IDC_DASH_ADMIN_SECTION_STAFF, L"STUDENTS AND STAFF", 260, 82, 350, 18, mediumFont_);
+		Label(window_, parent, IDC_DASH_ADMIN_SECTION_SERVICES, L"DOCUMENT REQUESTS AND LOST & FOUND", 260, 168, 500, 18, mediumFont_);
+		Label(window_, parent, IDC_DASH_ADMIN_SECTION_ATTENDANCE, L"TODAY'S ATTENDANCE", 260, 252, 350, 18, mediumFont_);
+		Label(window_, parent, IDC_DASH_ADMIN_SECTION_TASKS, L"PENDING TASKS", 260, 334, 400, 20, headerFont_);
+		Label(window_, parent, IDC_DASH_ADMIN_SECTION_ACTIVITY, L"RECENT ACTIVITY", 780, 334, 380, 20, headerFont_);
+
+		const struct StatControl { int labelId; int valueId; const wchar_t* label; int x; int y; int width; } stats[] = {
+			{IDC_DASH_ADMIN_LABEL_TOTAL_STUDENTS, IDC_DASH_ADMIN_TOTAL_STUDENTS, L"Total Students", 272, 101, 200},
+			{IDC_DASH_ADMIN_LABEL_TOTAL_TEACHERS, IDC_DASH_ADMIN_TOTAL_TEACHERS, L"Total Teachers", 502, 101, 200},
+			{IDC_DASH_ADMIN_LABEL_ACTIVE_STUDENTS, IDC_DASH_ADMIN_ACTIVE_STUDENTS, L"Active Students", 732, 101, 200},
+			{IDC_DASH_ADMIN_LABEL_ENROLLMENTS, IDC_DASH_ADMIN_ENROLLMENTS, L"Total Enrollments", 962, 101, 205},
+			{IDC_DASH_ADMIN_LABEL_DOC_PENDING, IDC_DASH_ADMIN_DOC_PENDING, L"Pending Requests", 264, 188, 132},
+			{IDC_DASH_ADMIN_LABEL_DOC_PROCESSING, IDC_DASH_ADMIN_DOC_PROCESSING, L"Processing", 417, 188, 132},
+			{IDC_DASH_ADMIN_LABEL_DOC_READY, IDC_DASH_ADMIN_DOC_READY, L"Ready for Release", 570, 188, 132},
+			{IDC_DASH_ADMIN_LABEL_FOUND_AVAILABLE, IDC_DASH_ADMIN_FOUND_AVAILABLE, L"Available Found Items", 723, 188, 132},
+			{IDC_DASH_ADMIN_LABEL_CLAIMS_PENDING, IDC_DASH_ADMIN_CLAIMS_PENDING, L"Pending Claims", 876, 188, 132},
+			{IDC_DASH_ADMIN_LABEL_ITEMS_CLAIMED, IDC_DASH_ADMIN_ITEMS_CLAIMED, L"Claimed Items", 1029, 188, 132},
+			{IDC_DASH_ADMIN_LABEL_ATTEND_PRESENT, IDC_DASH_ADMIN_ATTEND_PRESENT, L"Present Today", 272, 272, 190},
+			{IDC_DASH_ADMIN_LABEL_ATTEND_ABSENT, IDC_DASH_ADMIN_ATTEND_ABSENT, L"Absent Today", 492, 272, 190},
+			{IDC_DASH_ADMIN_LABEL_ATTEND_LATE, IDC_DASH_ADMIN_ATTEND_LATE, L"Late Today", 712, 272, 190},
+		};
+		for (const auto& stat : stats)
+		{
+			Label(window_, parent, stat.labelId, stat.label, stat.x, stat.y, stat.width, 18, regularFont_);
+			Label(window_, parent, stat.valueId, L"—", stat.x, stat.y + 20, stat.width, 28, headerFont_);
+		}
+		Button(window_, parent, IDC_DASH_ADMIN_REFRESH, L"Refresh dashboard", 975, 278, 185, 34, regularFont_);
+
+		dashboardAdminTasks_ = CreateWindowExW(WS_EX_CLIENTEDGE, WC_LISTVIEWW, L"",
+			WS_CHILD | WS_VISIBLE | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS,
+			252, 360, 500, 320, window_, reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDC_DASH_ADMIN_TASKS)), GetModuleHandleW(nullptr), nullptr);
+		SetPage(dashboardAdminTasks_, parent);
+		SendMessageW(dashboardAdminTasks_, WM_SETFONT, reinterpret_cast<WPARAM>(regularFont_), TRUE);
+		ListView_SetExtendedListViewStyle(dashboardAdminTasks_, LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES | LVS_EX_DOUBLEBUFFER);
+		const wchar_t* taskColumns[] = {L"Type", L"Record ID", L"Student / item", L"Status", L"Submitted"};
+		const int taskWidths[] = {92, 115, 112, 91, 90};
+		for (int i = 0; i < 5; ++i) { LVCOLUMNW column{}; column.mask = LVCF_TEXT | LVCF_WIDTH; column.pszText = const_cast<LPWSTR>(taskColumns[i]); column.cx = taskWidths[i]; ListView_InsertColumn(dashboardAdminTasks_, i, &column); }
+		dashboardAdminTasksEmpty_ = Label(window_, parent, IDC_DASH_ADMIN_TASKS_EMPTY, L"No pending tasks.", 270, 390, 465, 24, regularFont_);
+		ShowWindow(dashboardAdminTasksEmpty_, SW_HIDE);
+
+		dashboardAdminActivity_ = CreateWindowExW(WS_EX_CLIENTEDGE, WC_LISTVIEWW, L"",
+			WS_CHILD | WS_VISIBLE | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS,
+			770, 360, 402, 320, window_, reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDC_DASH_ADMIN_ACTIVITY)), GetModuleHandleW(nullptr), nullptr);
+		SetPage(dashboardAdminActivity_, parent);
+		SendMessageW(dashboardAdminActivity_, WM_SETFONT, reinterpret_cast<WPARAM>(regularFont_), TRUE);
+		ListView_SetExtendedListViewStyle(dashboardAdminActivity_, LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES | LVS_EX_DOUBLEBUFFER);
+		const wchar_t* activityColumns[] = {L"When", L"Activity / record", L"Account"};
+		const int activityWidths[] = {105, 200, 95};
+		for (int i = 0; i < 3; ++i) { LVCOLUMNW column{}; column.mask = LVCF_TEXT | LVCF_WIDTH; column.pszText = const_cast<LPWSTR>(activityColumns[i]); column.cx = activityWidths[i]; ListView_InsertColumn(dashboardAdminActivity_, i, &column); }
+		dashboardAdminActivityEmpty_ = Label(window_, parent, IDC_DASH_ADMIN_ACTIVITY_EMPTY, L"No recent activity.", 788, 390, 365, 24, regularFont_);
+		ShowWindow(dashboardAdminActivityEmpty_, SW_HIDE);
+	}
+
+	void Application::RefreshAdminCommandCenter()
+	{
+		if (!hasCurrentAccount_ || currentAccount_.role != Role::Admin || !dashboardAdminTasks_ || !dashboardAdminActivity_) return;
+		auto setValue = [&](int id, const std::wstring& value) { SetWindowTextW(GetDlgItem(window_, id), value.c_str()); };
+		setValue(IDC_DASH_ADMIN_GREETING, L"Administrator: " + currentAccount_.username);
+		setValue(IDC_DASH_ADMIN_DATE, L"Today: " + CurrentDateIso());
+		const auto students = db_.LoadAll();
+		const auto& teachers = store_.Accounts();
+		const size_t teacherCount = static_cast<size_t>(std::count_if(teachers.begin(), teachers.end(), [](const Account& account) { return account.role == Role::Teacher; }));
+		const size_t enrollmentCount = static_cast<size_t>(std::count_if(students.begin(), students.end(), [](const StudentRecord& student) { return !student.enrollmentDate.empty(); }));
+		setValue(IDC_DASH_ADMIN_TOTAL_STUDENTS, std::to_wstring(students.size()));
+		setValue(IDC_DASH_ADMIN_TOTAL_TEACHERS, std::to_wstring(teacherCount));
+		setValue(IDC_DASH_ADMIN_ACTIVE_STUDENTS, std::to_wstring(db_.CountActive()));
+		setValue(IDC_DASH_ADMIN_ENROLLMENTS, std::to_wstring(enrollmentCount));
+
+		std::wstring documentError, itemError, claimError, activityError;
+		const auto documents = db_.GetDocumentRequests(currentAccount_, documentError);
+		const auto items = db_.GetLostFoundItems(currentAccount_, itemError);
+		const auto claims = db_.GetLostFoundClaims(currentAccount_, claimError);
+		setValue(IDC_DASH_ADMIN_DOC_PENDING, documentError.empty() ? std::to_wstring(std::count_if(documents.begin(), documents.end(), [](const auto& row) { return row.status == L"Pending"; })) : L"Unavailable");
+		setValue(IDC_DASH_ADMIN_DOC_PROCESSING, documentError.empty() ? std::to_wstring(std::count_if(documents.begin(), documents.end(), [](const auto& row) { return row.status == L"Processing"; })) : L"Unavailable");
+		setValue(IDC_DASH_ADMIN_DOC_READY, documentError.empty() ? std::to_wstring(std::count_if(documents.begin(), documents.end(), [](const auto& row) { return row.status == L"Ready for Release"; })) : L"Unavailable");
+		setValue(IDC_DASH_ADMIN_FOUND_AVAILABLE, itemError.empty() ? std::to_wstring(std::count_if(items.begin(), items.end(), [](const auto& row) { return row.reportType == L"Found" && (row.status == L"Reported" || row.status == L"Under Review" || row.status == L"Available" || row.status == L"Claim Pending" || row.status == L"Open"); })) : L"Unavailable");
+		setValue(IDC_DASH_ADMIN_CLAIMS_PENDING, claimError.empty() ? std::to_wstring(std::count_if(claims.begin(), claims.end(), [](const auto& row) { return row.status == L"Pending"; })) : L"Unavailable");
+		setValue(IDC_DASH_ADMIN_ITEMS_CLAIMED, itemError.empty() ? std::to_wstring(std::count_if(items.begin(), items.end(), [](const auto& row) { return row.status == L"Claimed"; })) : L"Unavailable");
+
+		const std::wstring today = CurrentDateIso();
+		const auto attendance = db_.GetAttendance(L"", today);
+		setValue(IDC_DASH_ADMIN_ATTEND_PRESENT, std::to_wstring(std::count_if(attendance.begin(), attendance.end(), [](const auto& row) { return row.status == L"Present"; })));
+		setValue(IDC_DASH_ADMIN_ATTEND_ABSENT, std::to_wstring(std::count_if(attendance.begin(), attendance.end(), [](const auto& row) { return row.status == L"Absent"; })));
+		setValue(IDC_DASH_ADMIN_ATTEND_LATE, std::to_wstring(std::count_if(attendance.begin(), attendance.end(), [](const auto& row) { return row.status == L"Late"; })));
+
+		dashboardAdminTaskRows_.clear();
+		for (const auto& request : documents)
+			if (documentError.empty() && (request.status == L"Pending" || request.status == L"Processing" || request.status == L"Ready for Release"))
+				dashboardAdminTaskRows_.push_back({L"Document", request.requestId, L"", request.studentName, request.status, request.submittedAt});
+		for (const auto& item : items)
+			if (itemError.empty() && (item.status == L"Reported" || item.status == L"Under Review"))
+				dashboardAdminTaskRows_.push_back({L"Item review", item.itemId, item.itemId, item.itemName, item.status, item.createdAt});
+		for (const auto& claim : claims)
+			if (claimError.empty() && claim.status == L"Pending")
+				dashboardAdminTaskRows_.push_back({L"Claim review", claim.claimId, claim.itemId, claim.claimantName, claim.status, claim.submittedAt});
+		std::stable_sort(dashboardAdminTaskRows_.begin(), dashboardAdminTaskRows_.end(), [](const auto& a, const auto& b) { return a.submittedAt > b.submittedAt; });
+		ListView_DeleteAllItems(dashboardAdminTasks_);
+		for (size_t i = 0; i < dashboardAdminTaskRows_.size(); ++i)
+		{
+			const auto& task = dashboardAdminTaskRows_[i];
+			LVITEMW row{}; row.mask = LVIF_TEXT | LVIF_PARAM; row.iItem = static_cast<int>(i); row.lParam = static_cast<LPARAM>(i); row.pszText = const_cast<LPWSTR>(task.type.c_str());
+			int inserted = ListView_InsertItem(dashboardAdminTasks_, &row);
+			std::wstring values[] = {task.recordId, task.name, task.status, task.submittedAt};
+			for (int col = 0; col < 4; ++col) ListView_SetItemText(dashboardAdminTasks_, inserted, col + 1, values[col].data());
+		}
+		if (!documentError.empty() || !itemError.empty() || !claimError.empty())
+			SetWindowTextW(dashboardAdminTasksEmpty_, L"Some service data is unavailable. Check Document Requests and Lost & Found.");
+		else SetWindowTextW(dashboardAdminTasksEmpty_, L"No pending tasks.");
+		ShowWindow(dashboardAdminTasksEmpty_, dashboardAdminTaskRows_.empty() ? SW_SHOW : SW_HIDE);
+
+		dashboardAdminActivityRows_ = db_.SearchActivityLogs(L"", L"", L"", L"", L"", L"", true, activityError);
+		ListView_DeleteAllItems(dashboardAdminActivity_);
+		if (activityError.empty())
+		{
+			if (dashboardAdminActivityRows_.size() > 10) dashboardAdminActivityRows_.resize(10);
+			for (size_t i = 0; i < dashboardAdminActivityRows_.size(); ++i)
+			{
+				const auto& log = dashboardAdminActivityRows_[i];
+				std::wstring when = log.createdAt;
+				if (when.size() > 16) when.resize(16);
+				std::wstring action = log.action;
+				if (!log.details.empty()) action += L" — " + log.details;
+				LVITEMW row{}; row.mask = LVIF_TEXT | LVIF_PARAM; row.iItem = static_cast<int>(i); row.lParam = static_cast<LPARAM>(log.logId); row.pszText = when.data();
+				int inserted = ListView_InsertItem(dashboardAdminActivity_, &row);
+				ListView_SetItemText(dashboardAdminActivity_, inserted, 1, action.data());
+				ListView_SetItemText(dashboardAdminActivity_, inserted, 2, const_cast<LPWSTR>(log.username.c_str()));
+			}
+		}
+		SetWindowTextW(dashboardAdminActivityEmpty_, activityError.empty() ? L"No recent activity." : L"Activity history is unavailable.");
+		ShowWindow(dashboardAdminActivityEmpty_, dashboardAdminActivityRows_.empty() ? SW_SHOW : SW_HIDE);
+		InvalidateRect(pageDashboard_, nullptr, TRUE);
+	}
+
+	void Application::OpenSelectedAdminTask()
+	{
+		if (!hasCurrentAccount_ || currentAccount_.role != Role::Admin || !dashboardAdminTasks_) return;
+		int rowIndex = ListView_GetNextItem(dashboardAdminTasks_, -1, LVNI_SELECTED);
+		if (rowIndex < 0) return;
+		LVITEMW selected{}; selected.mask = LVIF_PARAM; selected.iItem = rowIndex;
+		if (!ListView_GetItem(dashboardAdminTasks_, &selected) || selected.lParam < 0 || static_cast<size_t>(selected.lParam) >= dashboardAdminTaskRows_.size()) return;
+		const auto task = dashboardAdminTaskRows_[static_cast<size_t>(selected.lParam)];
+		if (task.type == L"Document")
+		{
+			ShowDocumentRequestsPage();
+			SetWindowTextW(documentRequestSearch_, L"");
+			SendMessageW(documentRequestTypeFilter_, CB_SETCURSEL, 0, 0);
+			SendMessageW(documentRequestStatusFilter_, CB_SETCURSEL, 0, 0);
+			RefreshDocumentRequests();
+			for (int i = 0; i < ListView_GetItemCount(documentRequestTable_); ++i)
+			{
+				LVITEMW item{}; item.mask = LVIF_PARAM; item.iItem = i;
+				if (ListView_GetItem(documentRequestTable_, &item) && item.lParam >= 0 && static_cast<size_t>(item.lParam) < documentRequestRows_.size() && documentRequestRows_[item.lParam].requestId == task.recordId)
+				{
+					ListView_SetItemState(documentRequestTable_, i, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
+					ListView_EnsureVisible(documentRequestTable_, i, FALSE);
+					LoadSelectedDocumentRequestForReview();
+					return;
+				}
+			}
+		}
+		else
+		{
+			ShowLostFoundPage();
+			SetWindowTextW(lostFoundSearch_, L"");
+			SendMessageW(lostFoundCategoryFilter_, CB_SETCURSEL, 0, 0);
+			SendMessageW(lostFoundTypeFilter_, CB_SETCURSEL, 0, 0);
+			SendMessageW(lostFoundStatusFilter_, CB_SETCURSEL, 0, 0);
+			RefreshLostFound();
+			for (int i = 0; i < ListView_GetItemCount(lostFoundTable_); ++i)
+			{
+				LVITEMW item{}; item.mask = LVIF_PARAM; item.iItem = i;
+				if (ListView_GetItem(lostFoundTable_, &item) && item.lParam >= 0 && static_cast<size_t>(item.lParam) < lostFoundRows_.size() && lostFoundRows_[item.lParam].itemId == task.relatedItemId)
+				{
+					ListView_SetItemState(lostFoundTable_, i, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
+					ListView_EnsureVisible(lostFoundTable_, i, FALSE);
+					LoadSelectedLostFound();
+					break;
+				}
+			}
+			if (task.type == L"Claim review")
+			{
+				for (int i = 0; i < ListView_GetItemCount(lostFoundClaimsTable_); ++i)
+				{
+					LVITEMW item{}; item.mask = LVIF_PARAM; item.iItem = i;
+					if (ListView_GetItem(lostFoundClaimsTable_, &item) && item.lParam >= 0 && static_cast<size_t>(item.lParam) < lostFoundClaimRows_.size() && lostFoundClaimRows_[item.lParam].claimId == task.recordId)
+					{
+						ListView_SetItemState(lostFoundClaimsTable_, i, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
+						ListView_EnsureVisible(lostFoundClaimsTable_, i, FALSE);
+						SetWindowTextW(lostFoundClaimDescription_, lostFoundClaimRows_[item.lParam].claimDescription.c_str());
+						SetWindowTextW(lostFoundClaimRemarks_, lostFoundClaimRows_[item.lParam].verificationRemarks.c_str());
+						return;
+					}
+				}
+			}
+		}
+	}
+
+	void Application::OpenSelectedDashboardActivity()
+	{
+		if (!hasCurrentAccount_ || currentAccount_.role != Role::Admin || !dashboardAdminActivity_) return;
+		int rowIndex = ListView_GetNextItem(dashboardAdminActivity_, -1, LVNI_SELECTED);
+		if (rowIndex < 0) return;
+		LVITEMW selected{}; selected.mask = LVIF_PARAM; selected.iItem = rowIndex;
+		if (!ListView_GetItem(dashboardAdminActivity_, &selected)) return;
+		ShowActivityLogsPage();
+		SetWindowTextW(activityUserSearch_, L""); SetWindowTextW(activityActionSearch_, L"");
+		SetWindowTextW(activityDateFrom_, L""); SetWindowTextW(activityDateTo_, L"");
+		for (int id : {IDC_ACTIVITY_ROLE_FILTER, IDC_ACTIVITY_MODULE_FILTER, IDC_ACTIVITY_SORT}) SendMessageW(GetDlgItem(window_, id), CB_SETCURSEL, 0, 0);
+		RefreshActivityLogs();
+		for (int i = 0; i < ListView_GetItemCount(activityLogsTable_); ++i)
+		{
+			LVITEMW item{}; item.mask = LVIF_PARAM; item.iItem = i;
+			if (ListView_GetItem(activityLogsTable_, &item) && item.lParam == selected.lParam)
+			{
+				ListView_SetItemState(activityLogsTable_, i, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
+				ListView_EnsureVisible(activityLogsTable_, i, FALSE);
+				ShowSelectedActivityLog();
+				return;
+			}
+		}
 	}
 
 	void Application::UpdateDashboardStats()
@@ -583,7 +824,8 @@ namespace dfcamclp
 		if (hasCurrentAccount_)
 		{
 			std::wstring roleName = currentAccount_.role == Role::Admin ? L" (Admin)" :
-				currentAccount_.role == Role::Teacher ? L" (Teacher)" : L" (Student)";
+				currentAccount_.role == Role::Teacher ? L" (Teacher)" :
+				currentAccount_.role == Role::Registrar ? L" (Registrar)" : L" (Student)";
 			std::wstring userRoleStr = currentAccount_.username + roleName;
 			SetDlgItemTextW(window_, IDC_DASH_USER_INFO, userRoleStr.c_str());
 		}
@@ -599,9 +841,18 @@ namespace dfcamclp
 			ShowTeacherDashboardPage();
 			return;
 		}
+		if (account.role == Role::Registrar)
+		{
+			ShowDocumentRequestsPage();
+			return;
+		}
 		ShowPage(pageDashboard_);
 
 		bool admin = account.role == Role::Admin;
+		for (int id : std::initializer_list<int>{ 1403, 1404, 1420, IDC_DASH_STAT_TOTAL, 1421, 1422, IDC_DASH_STAT_ACTIVE, 1423, 1406, IDC_DASH_PROFILE_PREVIEW, IDC_DASH_PROFILE_BROWSE, IDC_DASH_PROFILE_REMOVE, 1424, 1405 })
+			ShowWindow(GetDlgItem(window_, id), admin ? SW_HIDE : SW_SHOW);
+		for (int id : { IDC_DASH_ADMIN_REFRESH, IDC_DASH_ADMIN_TASKS, IDC_DASH_ADMIN_ACTIVITY, IDC_DASH_ADMIN_TASKS_EMPTY, IDC_DASH_ADMIN_ACTIVITY_EMPTY, IDC_DASH_ADMIN_GREETING, IDC_DASH_ADMIN_DATE, IDC_DASH_ADMIN_TOTAL_STUDENTS, IDC_DASH_ADMIN_TOTAL_TEACHERS, IDC_DASH_ADMIN_ACTIVE_STUDENTS, IDC_DASH_ADMIN_ENROLLMENTS, IDC_DASH_ADMIN_DOC_PENDING, IDC_DASH_ADMIN_DOC_PROCESSING, IDC_DASH_ADMIN_DOC_READY, IDC_DASH_ADMIN_FOUND_AVAILABLE, IDC_DASH_ADMIN_CLAIMS_PENDING, IDC_DASH_ADMIN_ITEMS_CLAIMED, IDC_DASH_ADMIN_ATTEND_PRESENT, IDC_DASH_ADMIN_ATTEND_ABSENT, IDC_DASH_ADMIN_ATTEND_LATE, IDC_DASH_ADMIN_TITLE, IDC_DASH_ADMIN_SECTION_STAFF, IDC_DASH_ADMIN_SECTION_SERVICES, IDC_DASH_ADMIN_SECTION_ATTENDANCE, IDC_DASH_ADMIN_SECTION_TASKS, IDC_DASH_ADMIN_SECTION_ACTIVITY, IDC_DASH_ADMIN_LABEL_TOTAL_STUDENTS, IDC_DASH_ADMIN_LABEL_TOTAL_TEACHERS, IDC_DASH_ADMIN_LABEL_ACTIVE_STUDENTS, IDC_DASH_ADMIN_LABEL_ENROLLMENTS, IDC_DASH_ADMIN_LABEL_DOC_PENDING, IDC_DASH_ADMIN_LABEL_DOC_PROCESSING, IDC_DASH_ADMIN_LABEL_DOC_READY, IDC_DASH_ADMIN_LABEL_FOUND_AVAILABLE, IDC_DASH_ADMIN_LABEL_CLAIMS_PENDING, IDC_DASH_ADMIN_LABEL_ITEMS_CLAIMED, IDC_DASH_ADMIN_LABEL_ATTEND_PRESENT, IDC_DASH_ADMIN_LABEL_ATTEND_ABSENT, IDC_DASH_ADMIN_LABEL_ATTEND_LATE })
+			ShowWindow(GetDlgItem(window_, id), admin ? SW_SHOW : SW_HIDE);
 		SetWindowTextW(GetDlgItem(window_, IDC_NAV_PORTFOLIO), admin ? L"Portfolio Management" : L"My Portfolio");
 		SetStaticText(window_, 1403, admin ? L"Admin Dashboard" : L"Student Dashboard");
 		SetStaticText(window_, 1404, admin ? L"Welcome, administrator. Full academic and student records management access is enabled." : L"Welcome to your DFCAMCLP student dashboard.");
@@ -683,6 +934,7 @@ namespace dfcamclp
 		}
 
 		UpdateDashboardStats();
+		if (admin) RefreshAdminCommandCenter();
 
 		selectedPicturePath_ = account.profilePicturePath;
 		HWND profilePreview = GetDlgItem(window_, IDC_DASH_PROFILE_PREVIEW);
@@ -1029,6 +1281,9 @@ namespace dfcamclp
 		case IDC_DASH_LOGOUT:
 			Logout();
 			break;
+		case IDC_DASH_ADMIN_REFRESH:
+			if (hasCurrentAccount_ && currentAccount_.role == Role::Admin) RefreshAdminCommandCenter();
+			break;
 		case IDC_NAV_DASHBOARD:
 			ShowDashboard(currentAccount_);
 			break;
@@ -1306,6 +1561,35 @@ namespace dfcamclp
 		case IDC_NAV_APPROVAL_REQUESTS:
 			ShowAdminApprovalPage();
 			break;
+		case IDC_NAV_DOCUMENT_REQUESTS:
+			ShowDocumentRequestsPage();
+			break;
+		case IDC_NAV_LOST_FOUND:
+			ShowLostFoundPage();
+			break;
+		case IDC_DOCREQ_SUBMIT:
+			SubmitDocumentRequest();
+			break;
+		case IDC_DOCREQ_UPDATE:
+			SaveDocumentRequestReview();
+			break;
+		case IDC_DOCREQ_CLEAR_FILTERS:
+			if (hasCurrentAccount_ && (currentAccount_.role == Role::Admin || currentAccount_.role == Role::Registrar))
+			{
+				SetWindowTextW(documentRequestSearch_, L"");
+				SendMessageW(documentRequestTypeFilter_, CB_SETCURSEL, 0, 0);
+				SendMessageW(documentRequestStatusFilter_, CB_SETCURSEL, 0, 0);
+				RefreshDocumentRequests();
+			}
+			break;
+		case IDC_LF_SUBMIT: SubmitLostFoundReport(); break;
+		case IDC_LF_BROWSE: BrowseLostFoundPhoto(); break;
+		case IDC_LF_CLAIM: SubmitLostFoundClaim(); break;
+		case IDC_LF_SAVE: SaveLostFoundItem(); break;
+		case IDC_LF_APPROVE: ReviewLostFoundClaim(true); break;
+		case IDC_LF_REJECT: ReviewLostFoundClaim(false); break;
+		case IDC_LF_ARCHIVE: ArchiveLostFoundItem(); break;
+		case IDC_LF_OPEN_PHOTO: OpenLostFoundPhoto(); break;
 		case IDC_TEACHER_SUBMIT_REQ_BTN:
 			HandleTeacherRequestPageSubmit();
 			break;
@@ -2190,6 +2474,25 @@ namespace dfcamclp
 		{
 			int controlId = LOWORD(wParam);
 			int notificationCode = HIWORD(wParam);
+			if (activePage_ == pageLostFound_ && hasCurrentAccount_ &&
+				((controlId == IDC_LF_SEARCH && notificationCode == EN_CHANGE) ||
+				 ((controlId == IDC_LF_CATEGORY_FILTER || controlId == IDC_LF_TYPE_FILTER || controlId == IDC_LF_STATUS_FILTER) && notificationCode == CBN_SELCHANGE)))
+			{
+				RefreshLostFound();
+				return 0;
+			}
+			if (activePage_ == pageDocumentRequests_ && hasCurrentAccount_ && (currentAccount_.role == Role::Admin || currentAccount_.role == Role::Registrar) &&
+				controlId == IDC_DOCREQ_SEARCH && notificationCode == EN_CHANGE)
+			{
+				RefreshDocumentRequests();
+				return 0;
+			}
+			if (activePage_ == pageDocumentRequests_ && hasCurrentAccount_ && (currentAccount_.role == Role::Admin || currentAccount_.role == Role::Registrar) &&
+				(controlId == IDC_DOCREQ_FILTER_TYPE || controlId == IDC_DOCREQ_FILTER_STATUS) && notificationCode == CBN_SELCHANGE)
+			{
+				RefreshDocumentRequests();
+				return 0;
+			}
 			if (controlId == IDC_PORTFOLIO_SEARCH && notificationCode == EN_CHANGE)
 			{
 				if (hasCurrentAccount_ && currentAccount_.role == Role::Admin) RefreshPortfolioStudentTable();
@@ -2262,6 +2565,50 @@ namespace dfcamclp
 		case WM_NOTIFY:
 		{
 			LPNMHDR nmhdr = reinterpret_cast<LPNMHDR>(lParam);
+			if (nmhdr && nmhdr->idFrom == IDC_DASH_ADMIN_TASKS && (nmhdr->code == LVN_ITEMCHANGED || nmhdr->code == NM_DBLCLK || nmhdr->code == NM_RETURN))
+			{
+				if (nmhdr->code != LVN_ITEMCHANGED || (reinterpret_cast<LPNMLISTVIEW>(lParam)->uNewState & LVIS_SELECTED)) OpenSelectedAdminTask();
+				return 0;
+			}
+			if (nmhdr && nmhdr->idFrom == IDC_DASH_ADMIN_ACTIVITY && (nmhdr->code == LVN_ITEMCHANGED || nmhdr->code == NM_DBLCLK || nmhdr->code == NM_RETURN))
+			{
+				if (nmhdr->code != LVN_ITEMCHANGED || (reinterpret_cast<LPNMLISTVIEW>(lParam)->uNewState & LVIS_SELECTED)) OpenSelectedDashboardActivity();
+				return 0;
+			}
+			if (nmhdr && nmhdr->idFrom == IDC_LF_TABLE && (nmhdr->code == LVN_ITEMCHANGED || nmhdr->code == NM_DBLCLK || nmhdr->code == NM_RETURN))
+			{
+				if (nmhdr->code != LVN_ITEMCHANGED || (reinterpret_cast<LPNMLISTVIEW>(lParam)->uNewState & LVIS_SELECTED)) LoadSelectedLostFound();
+				return 0;
+			}
+			if (nmhdr && nmhdr->idFrom == IDC_LF_CLAIMS && nmhdr->code == LVN_ITEMCHANGED)
+			{
+				auto* change = reinterpret_cast<LPNMLISTVIEW>(lParam);
+				if (change && (change->uNewState & LVIS_SELECTED))
+				{
+					int row = ListView_GetNextItem(lostFoundClaimsTable_, -1, LVNI_SELECTED);
+					if (row >= 0)
+					{
+						LVITEMW item{}; item.mask = LVIF_PARAM; item.iItem = row;
+						if (ListView_GetItem(lostFoundClaimsTable_, &item) && static_cast<size_t>(item.lParam) < lostFoundClaimRows_.size())
+						{
+							const auto& selectedClaim = lostFoundClaimRows_[item.lParam];
+							SetWindowTextW(lostFoundClaimRemarks_, selectedClaim.verificationRemarks.c_str());
+							SetWindowTextW(lostFoundClaimDescription_, selectedClaim.claimDescription.c_str());
+						}
+					}
+				}
+				return 0;
+			}
+			if (nmhdr && nmhdr->idFrom == IDC_DOCREQ_TABLE && (nmhdr->code == LVN_ITEMCHANGED || nmhdr->code == NM_DBLCLK || nmhdr->code == NM_RETURN))
+			{
+				if (nmhdr->code == LVN_ITEMCHANGED)
+				{
+					auto* change = reinterpret_cast<LPNMLISTVIEW>(lParam);
+					if (!change || !(change->uNewState & LVIS_SELECTED)) return 0;
+				}
+				if (hasCurrentAccount_ && (currentAccount_.role == Role::Admin || currentAccount_.role == Role::Registrar || currentAccount_.role == Role::Student)) LoadSelectedDocumentRequestForReview();
+				return 0;
+			}
 			if (nmhdr && nmhdr->idFrom == IDC_ACTIVITY_TABLE && nmhdr->code == LVN_ITEMCHANGED)
 			{
 				auto* change = reinterpret_cast<LPNMLISTVIEW>(lParam);
@@ -2458,7 +2805,7 @@ namespace dfcamclp
 			else if ((activePage_ == pageDashboard_ || activePage_ == pageRecords_ || activePage_ == pageStudentForm_ ||
 					  activePage_ == pageGrades_ || activePage_ == pageGradeForm_ || activePage_ == pageStudentGrades_ ||
 					  activePage_ == pageAnalytics_ || activePage_ == pageAttendance_ || activePage_ == pageAttendForm_ || activePage_ == pageStudentAttend_ || activePage_ == pageRanking_ || activePage_ == pageStudentRanking_ || activePage_ == pageReportCard_ || activePage_ == pageStudentReportCard_ || activePage_ == pageDigitalId_ || activePage_ == pageMyDigitalId_ ||
-					  activePage_ == pageAdminPortfolio_ || activePage_ == pageStudentPortfolio_ || activePage_ == pageAchievementForm_ || activePage_ == pageActivityLogs_) && point.x < 230) inSidebar = true;
+					  activePage_ == pageAdminPortfolio_ || activePage_ == pageStudentPortfolio_ || activePage_ == pageAchievementForm_ || activePage_ == pageActivityLogs_ || activePage_ == pageDocumentRequests_ || activePage_ == pageLostFound_) && point.x < 230) inSidebar = true;
 
 			SetBkMode(dc, TRANSPARENT);
 			if (inSidebar)
@@ -2565,7 +2912,7 @@ namespace dfcamclp
 				activePage_ == pageAttendance_ || activePage_ == pageAttendForm_ || activePage_ == pageStudentAttend_ || activePage_ == pageRanking_ ||
 				activePage_ == pageStudentRanking_ || activePage_ == pageReportCard_ || activePage_ == pageStudentReportCard_ || activePage_ == pageDigitalId_ ||
 				activePage_ == pageMyDigitalId_ || activePage_ == pageAdminPortfolio_ || activePage_ == pageStudentPortfolio_ ||
-				activePage_ == pageAchievementForm_ || activePage_ == pageActivityLogs_ ||
+				activePage_ == pageAchievementForm_ || activePage_ == pageActivityLogs_ || activePage_ == pageDocumentRequests_ || activePage_ == pageLostFound_ ||
 				activePage_ == pageTeacherDashboard_ || activePage_ == pageTeacherStudents_ || activePage_ == pageTeacherChangePass_ || activePage_ == pageTeacherProfile_ || activePage_ == pageTeacherRequests_ || activePage_ == pageTeacherHistory_ || activePage_ == pageTeacherManagement_ || activePage_ == pageTeacherForm_ || activePage_ == pageAdminApproval_;
 		xform.eM11 = static_cast<FLOAT>(dashboardLayout ? contentScaleX_ : scaleX_);
 			xform.eM12 = 0;
@@ -2619,7 +2966,7 @@ namespace dfcamclp
 			else if (activePage_ == pageDashboard_ || activePage_ == pageRecords_ || activePage_ == pageStudentForm_ ||
 					 activePage_ == pageGrades_ || activePage_ == pageGradeForm_ || activePage_ == pageStudentGrades_ ||
 					 activePage_ == pageAnalytics_ || activePage_ == pageDigitalId_ || activePage_ == pageMyDigitalId_ ||
-					 activePage_ == pageAdminPortfolio_ || activePage_ == pageStudentPortfolio_ || activePage_ == pageAchievementForm_ || activePage_ == pageActivityLogs_ ||
+					 activePage_ == pageAdminPortfolio_ || activePage_ == pageStudentPortfolio_ || activePage_ == pageAchievementForm_ || activePage_ == pageActivityLogs_ || activePage_ == pageDocumentRequests_ || activePage_ == pageLostFound_ ||
 					 activePage_ == pageTeacherDashboard_ || activePage_ == pageTeacherStudents_ || activePage_ == pageTeacherChangePass_ || activePage_ == pageTeacherProfile_ || activePage_ == pageTeacherRequests_ || activePage_ == pageTeacherHistory_ || activePage_ == pageTeacherManagement_ || activePage_ == pageTeacherForm_ || activePage_ == pageAdminApproval_)
 			{
 				// Navy Sidebar
@@ -2887,15 +3234,22 @@ namespace dfcamclp
 					HPEN borderPen = CreatePen(PS_SOLID, 1, RGB(226, 232, 240));
 					HGDIOBJ prevPen = SelectObject(dc, borderPen);
 					HGDIOBJ prevBrush = SelectObject(dc, cardBrush_);
-
-					// Stat card 1
-					RoundRect(dc, 260, 115, 515, 235, 12, 12);
-					// Stat card 2
-					RoundRect(dc, 525, 115, 770, 235, 12, 12);
-					// Profile card
-					RoundRect(dc, 780, 115, 1160, 245, 12, 12);
-					// System details card
-					RoundRect(dc, 260, 260, 1160, 680, 12, 12);
+					if (hasCurrentAccount_ && currentAccount_.role == Role::Admin)
+					{
+						for (int x : {255, 485, 715, 945}) RoundRect(dc, x, 100, x + 220, 160, 10, 10);
+						for (int i = 0; i < 6; ++i) { int x = 255 + i * 153; RoundRect(dc, x, 187, x + 145, 246, 9, 9); }
+						for (int x : {255, 475, 695}) RoundRect(dc, x, 270, x + 205, 330, 9, 9);
+						RoundRect(dc, 250, 354, 755, 686, 10, 10);
+						RoundRect(dc, 768, 354, 1180, 686, 10, 10);
+					}
+					else
+					{
+						// Preserve the existing student dashboard cards and layout.
+						RoundRect(dc, 260, 115, 515, 235, 12, 12);
+						RoundRect(dc, 525, 115, 770, 235, 12, 12);
+						RoundRect(dc, 780, 115, 1160, 245, 12, 12);
+						RoundRect(dc, 260, 260, 1160, 680, 12, 12);
+					}
 
 					SelectObject(dc, prevBrush);
 					SelectObject(dc, prevPen);
@@ -3170,7 +3524,7 @@ namespace dfcamclp
 		bool sidebarPage = page == pageDashboard_ || page == pageRecords_ || page == pageStudentForm_ || page == pageGrades_ || page == pageGradeForm_ ||
 			page == pageStudentGrades_ || page == pageAnalytics_ || page == pageAttendance_ || page == pageAttendForm_ || page == pageStudentAttend_ ||
 			page == pageRanking_ || page == pageStudentRanking_ || page == pageReportCard_ || page == pageStudentReportCard_ || page == pageDigitalId_ ||
-			page == pageMyDigitalId_ || page == pageAdminPortfolio_ || page == pageStudentPortfolio_ || page == pageAchievementForm_ || page == pageActivityLogs_;
+			page == pageMyDigitalId_ || page == pageAdminPortfolio_ || page == pageStudentPortfolio_ || page == pageAchievementForm_ || page == pageActivityLogs_ || page == pageDocumentRequests_ || page == pageLostFound_;
 		double pageScaleX = sidebarPage ? contentScaleX_ : scaleX;
 		struct Context { HWND page; double sx; double sy; bool anchored; std::map<HWND, RECT>* rects; } context{ page, pageScaleX, scaleY, sidebarPage, &originalRects_ };
 		EnumChildWindows(window_, [](HWND child, LPARAM value) -> BOOL
@@ -3203,7 +3557,7 @@ namespace dfcamclp
 		if (!originalRectsRecorded_)
 		{
 			// Record original positions on first resize
-			for (HWND page : { pageLogin_, pageRegister_, pageSetup_, pageDashboard_, pageRecords_, pageStudentForm_, pageGrades_, pageGradeForm_, pageStudentGrades_, pageAnalytics_, pageAttendance_, pageAttendForm_, pageStudentAttend_, pageRanking_, pageStudentRanking_, pageReportCard_, pageStudentReportCard_, pageDigitalId_, pageMyDigitalId_, pageAdminPortfolio_, pageStudentPortfolio_, pageAchievementForm_, pageActivityLogs_, pageTeacherDashboard_, pageTeacherStudents_, pageTeacherChangePass_, pageTeacherProfile_, pageTeacherRequests_, pageTeacherHistory_, pageTeacherManagement_, pageTeacherForm_, pageAdminApproval_ })
+			for (HWND page : { pageLogin_, pageRegister_, pageSetup_, pageDashboard_, pageRecords_, pageStudentForm_, pageGrades_, pageGradeForm_, pageStudentGrades_, pageAnalytics_, pageAttendance_, pageAttendForm_, pageStudentAttend_, pageRanking_, pageStudentRanking_, pageReportCard_, pageStudentReportCard_, pageDigitalId_, pageMyDigitalId_, pageAdminPortfolio_, pageStudentPortfolio_, pageAchievementForm_, pageActivityLogs_, pageDocumentRequests_, pageLostFound_, pageTeacherDashboard_, pageTeacherStudents_, pageTeacherChangePass_, pageTeacherProfile_, pageTeacherRequests_, pageTeacherHistory_, pageTeacherManagement_, pageTeacherForm_, pageAdminApproval_ })
 			{
 				if (page)
 					RecordOriginalRects(page);
@@ -3227,11 +3581,12 @@ namespace dfcamclp
 		if (contentScaleX_ < 0.5) contentScaleX_ = 0.5;
 		if (contentScaleX_ > 2.0) contentScaleX_ = 2.0;
 
-		for (HWND page : { pageLogin_, pageRegister_, pageSetup_, pageDashboard_, pageRecords_, pageStudentForm_, pageGrades_, pageGradeForm_, pageStudentGrades_, pageAnalytics_, pageAttendance_, pageAttendForm_, pageStudentAttend_, pageRanking_, pageStudentRanking_, pageReportCard_, pageStudentReportCard_, pageDigitalId_, pageMyDigitalId_, pageAdminPortfolio_, pageStudentPortfolio_, pageAchievementForm_, pageActivityLogs_, pageTeacherDashboard_, pageTeacherStudents_, pageTeacherChangePass_, pageTeacherProfile_, pageTeacherRequests_, pageTeacherHistory_, pageTeacherManagement_, pageTeacherForm_, pageAdminApproval_ })
+		for (HWND page : { pageLogin_, pageRegister_, pageSetup_, pageDashboard_, pageRecords_, pageStudentForm_, pageGrades_, pageGradeForm_, pageStudentGrades_, pageAnalytics_, pageAttendance_, pageAttendForm_, pageStudentAttend_, pageRanking_, pageStudentRanking_, pageReportCard_, pageStudentReportCard_, pageDigitalId_, pageMyDigitalId_, pageAdminPortfolio_, pageStudentPortfolio_, pageAchievementForm_, pageActivityLogs_, pageDocumentRequests_, pageLostFound_, pageTeacherDashboard_, pageTeacherStudents_, pageTeacherChangePass_, pageTeacherProfile_, pageTeacherRequests_, pageTeacherHistory_, pageTeacherManagement_, pageTeacherForm_, pageAdminApproval_ })
 		{
 			ScalePageControls(page, scaleX_, scaleY_);
 		}
 		ScalePageControls(pageSidebar_, 1.0, scaleY_);
+		if (activePage_ == pageDocumentRequests_) LayoutDocumentRequestsPage();
 		if (activePage_ == pageDigitalId_ && !digitalIdSelectedStudentId_.empty()) PreviewSelectedDigitalId();
 		else if (activePage_ == pageMyDigitalId_ && hasCurrentAccount_ && currentAccount_.role == Role::Student) ShowStudentDigitalIdPage();
 		else if (activePage_ == pageAdminPortfolio_ && !portfolioSelectedStudentId_.empty()) RefreshPortfolioView(adminPortfolioView_, portfolioSelectedStudentId_);

@@ -75,10 +75,10 @@ namespace dfcamclp
 		AL_Label(window_, parent, 11023, L"Search activity", 485, 68, 180, 18, regularFont_);
 		activityActionSearch_ = AL_Edit(window_, parent, IDC_ACTIVITY_ACTION_SEARCH, 485, 88, 240, 30, regularFont_);
 		AL_Label(window_, parent, 11024, L"Role", 735, 68, 80, 18, regularFont_);
-		activityRoleFilter_ = AL_Combo(window_, parent, IDC_ACTIVITY_ROLE_FILTER, 735, 88, 105, regularFont_, { L"All", L"Admin", L"Teacher", L"Student" });
+		activityRoleFilter_ = AL_Combo(window_, parent, IDC_ACTIVITY_ROLE_FILTER, 735, 88, 105, regularFont_, { L"All", L"Admin", L"Registrar", L"Teacher", L"Student" });
 		AL_Label(window_, parent, 11025, L"Module", 850, 68, 120, 18, regularFont_);
 		activityModuleFilter_ = AL_Combo(window_, parent, IDC_ACTIVITY_MODULE_FILTER, 850, 88, 145, regularFont_,
-			{ L"All", L"Account", L"Student Records", L"Grades", L"Attendance", L"Digital Student ID", L"Portfolio", L"Teacher Management", L"Teacher Portal", L"Approval Requests" });
+			{ L"All", L"Account", L"Student Records", L"Grades", L"Attendance", L"Digital Student ID", L"Portfolio", L"Teacher Management", L"Teacher Portal", L"Approval Requests", L"Document Requests", L"Lost & Found" });
 		AL_Label(window_, parent, 11026, L"Sort", 1005, 68, 70, 18, regularFont_);
 		activitySort_ = AL_Combo(window_, parent, IDC_ACTIVITY_SORT, 1005, 88, 145, regularFont_, { L"Newest first", L"Oldest first" });
 		AL_Label(window_, parent, 11027, L"From (YYYY-MM-DD)", 260, 128, 180, 18, regularFont_);
@@ -149,7 +149,7 @@ namespace dfcamclp
 				{
 					if (acc.accountId == log.accountId)
 					{
-						log.role = acc.role == Role::Admin ? L"Admin" : acc.role == Role::Teacher ? L"Teacher" : L"Student";
+						log.role = acc.role == Role::Admin ? L"Admin" : acc.role == Role::Teacher ? L"Teacher" : acc.role == Role::Registrar ? L"Registrar" : L"Student";
 						break;
 					}
 				}
@@ -196,7 +196,7 @@ namespace dfcamclp
 		ActivityLogRecord log;
 		log.accountId = actor.accountId;
 		log.username = actor.username;
-		log.role = actor.role == Role::Admin ? L"Admin" : actor.role == Role::Teacher ? L"Teacher" : L"Student";
+		log.role = actor.role == Role::Admin ? L"Admin" : actor.role == Role::Teacher ? L"Teacher" : actor.role == Role::Registrar ? L"Registrar" : L"Student";
 		log.action = action; log.module = module; log.details = details;
 		std::wstring error;
 		if (!db_.AddActivityLog(log, error))

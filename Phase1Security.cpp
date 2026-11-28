@@ -343,6 +343,7 @@ namespace dfcamclp
 				account.passwordHash = fields[4];
 				if (fields[5] == L"ADMIN") account.role = Role::Admin;
 				else if (fields[5] == L"TEACHER") account.role = Role::Teacher;
+				else if (fields[5] == L"REGISTRAR") account.role = Role::Registrar;
 				else account.role = Role::Student;
 				account.active = fields[6] == L"1";
 				account.linkedStudentId = Wide(Unhex(fields[7]));
@@ -387,7 +388,7 @@ namespace dfcamclp
 				<< Hex(Utf8(account.username)) << L"|"
 				<< account.passwordSalt << L"|"
 				<< account.passwordHash << L"|"
-				<< (account.role == Role::Admin ? L"ADMIN" : account.role == Role::Teacher ? L"TEACHER" : L"STUDENT") << L"|"
+				<< (account.role == Role::Admin ? L"ADMIN" : account.role == Role::Teacher ? L"TEACHER" : account.role == Role::Registrar ? L"REGISTRAR" : L"STUDENT") << L"|"
 				<< (account.active ? L"1" : L"0") << L"|"
 				<< Hex(Utf8(account.linkedStudentId)) << L"|"
 				<< Hex(Utf8(account.profilePicturePath)) << L"|"

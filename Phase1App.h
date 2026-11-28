@@ -14,7 +14,8 @@ namespace dfcamclp
 	{
 		Admin,
 		Student,
-		Teacher
+		Teacher,
+		Registrar
 	};
 
 	struct StudentRecord
@@ -109,6 +110,56 @@ namespace dfcamclp
 		std::wstring reviewedBy;
 		std::wstring reviewedAt;
 		std::wstring adminRemarks;
+	};
+
+	// Phase 13: student document requests and lost-and-found services.
+	struct DocumentRequestRecord
+	{
+		std::wstring requestId;
+		std::wstring studentId;
+		std::wstring studentName;
+		std::wstring documentType;
+		std::wstring purpose;
+		std::wstring requestDate;
+		std::wstring status;
+		std::wstring remarks;
+		std::wstring submittedAt;
+		std::wstring updatedAt;
+		std::wstring processedBy;
+		std::wstring processedAt;
+		std::wstring releasedAt;
+	};
+
+	struct LostFoundRecord
+	{
+		std::wstring itemId;
+		std::wstring reportedBy;
+		std::wstring reporterName;
+		std::wstring itemName;
+		std::wstring category;
+		std::wstring description;
+		std::wstring reportType;
+		std::wstring location;
+		std::wstring incidentDate;
+		std::wstring imagePath;
+		std::wstring status;
+		std::wstring createdAt;
+		std::wstring updatedAt;
+		std::wstring resolvedAt;
+	};
+
+	struct LostFoundClaimRecord
+	{
+		std::wstring claimId;
+		std::wstring itemId;
+		std::wstring claimantStudentId;
+		std::wstring claimantName;
+		std::wstring claimDescription;
+		std::wstring verificationRemarks;
+		std::wstring status;
+		std::wstring submittedAt;
+		std::wstring reviewedAt;
+		std::wstring reviewedBy;
 	};
 
 	struct PortfolioViewControls
@@ -413,6 +464,22 @@ namespace dfcamclp
 		const TeacherRequestRecord* FindRequestById(int64_t requestId) const;
 		bool AddTeacherRequest(TeacherRequestRecord& request, std::wstring& error);
 		bool ReviewTeacherRequest(int64_t requestId, bool approve, const std::wstring& adminId, const std::wstring& remarks, std::wstring& error);
+
+		// Phase 13: shared service data layer. Student calls are scoped to the
+		// authenticated account's linkedStudentId; document reviews require Admin/Registrar.
+		bool AddDocumentRequest(DocumentRequestRecord& request, const Account& actor, std::wstring& error);
+		bool UpdateDocumentRequest(const DocumentRequestRecord& request, const Account& actor, std::wstring& error);
+		std::vector<DocumentRequestRecord> GetDocumentRequests(const Account& actor, std::wstring& error) const;
+		const DocumentRequestRecord* FindDocumentRequest(const std::wstring& requestId, const Account& actor, std::wstring& error) const;
+
+		bool AddLostFoundItem(LostFoundRecord& item, const Account& actor, std::wstring& error);
+		bool UpdateLostFoundItem(const LostFoundRecord& item, const Account& actor, std::wstring& error);
+		std::vector<LostFoundRecord> GetLostFoundItems(const Account& actor, std::wstring& error) const;
+		const LostFoundRecord* FindLostFoundItem(const std::wstring& itemId, const Account& actor, std::wstring& error) const;
+
+		bool AddLostFoundClaim(LostFoundClaimRecord& claim, const Account& actor, std::wstring& error);
+		bool UpdateLostFoundClaim(const LostFoundClaimRecord& claim, const Account& actor, std::wstring& error);
+		std::vector<LostFoundClaimRecord> GetLostFoundClaims(const Account& actor, std::wstring& error) const;
 
 	private:
 		bool CreateSchema(std::wstring& error);
@@ -815,6 +882,91 @@ namespace dfcamclp
 		IDC_ACTIVITY_DETAIL_MODULE,
 		IDC_ACTIVITY_DETAIL_TIME,
 		IDC_ACTIVITY_DETAIL_TEXT,
+
+		// Phase 14: Local Document Request Management
+		IDC_NAV_DOCUMENT_REQUESTS = 13001,
+		IDC_DOCREQ_TYPE,
+		IDC_DOCREQ_PURPOSE,
+		IDC_DOCREQ_SUBMIT,
+		IDC_DOCREQ_TABLE,
+		IDC_DOCREQ_STATUS,
+		IDC_DOCREQ_REMARKS,
+		IDC_DOCREQ_UPDATE,
+		IDC_DOCREQ_SEARCH,
+		IDC_DOCREQ_FILTER_TYPE,
+		IDC_DOCREQ_FILTER_STATUS,
+		IDC_DOCREQ_CLEAR_FILTERS,
+		IDC_DOCREQ_DETAILS,
+		IDC_DOCREQ_EMPTY,
+
+		// Phase 15: Local Lost & Found
+		IDC_NAV_LOST_FOUND = 15001,
+		IDC_LF_TABLE,
+		IDC_LF_SEARCH,
+		IDC_LF_CATEGORY_FILTER,
+		IDC_LF_TYPE_FILTER,
+		IDC_LF_NAME,
+		IDC_LF_CATEGORY,
+		IDC_LF_TYPE,
+		IDC_LF_LOCATION,
+		IDC_LF_DATE,
+		IDC_LF_DESCRIPTION,
+		IDC_LF_PHOTO,
+		IDC_LF_BROWSE,
+		IDC_LF_SUBMIT,
+		IDC_LF_CLAIM_DESC,
+		IDC_LF_CLAIM,
+		IDC_LF_STATUS,
+		IDC_LF_REMARKS,
+		IDC_LF_SAVE,
+		IDC_LF_CLAIMS,
+		IDC_LF_CLAIM_REMARKS,
+		IDC_LF_APPROVE,
+		IDC_LF_REJECT,
+		IDC_LF_ARCHIVE,
+		IDC_LF_OPEN_PHOTO,
+		IDC_LF_STATUS_FILTER,
+
+		// Phase 16: Admin Command Center controls
+		IDC_DASH_ADMIN_REFRESH = 16001,
+		IDC_DASH_ADMIN_TASKS,
+		IDC_DASH_ADMIN_ACTIVITY,
+		IDC_DASH_ADMIN_TASKS_EMPTY,
+		IDC_DASH_ADMIN_ACTIVITY_EMPTY,
+		IDC_DASH_ADMIN_GREETING,
+		IDC_DASH_ADMIN_DATE,
+		IDC_DASH_ADMIN_TOTAL_STUDENTS,
+		IDC_DASH_ADMIN_TOTAL_TEACHERS,
+		IDC_DASH_ADMIN_ACTIVE_STUDENTS,
+		IDC_DASH_ADMIN_ENROLLMENTS,
+		IDC_DASH_ADMIN_DOC_PENDING,
+		IDC_DASH_ADMIN_DOC_PROCESSING,
+		IDC_DASH_ADMIN_DOC_READY,
+		IDC_DASH_ADMIN_FOUND_AVAILABLE,
+		IDC_DASH_ADMIN_CLAIMS_PENDING,
+		IDC_DASH_ADMIN_ITEMS_CLAIMED,
+		IDC_DASH_ADMIN_ATTEND_PRESENT,
+		IDC_DASH_ADMIN_ATTEND_ABSENT,
+		IDC_DASH_ADMIN_ATTEND_LATE,
+		IDC_DASH_ADMIN_TITLE = 16030,
+		IDC_DASH_ADMIN_SECTION_STAFF,
+		IDC_DASH_ADMIN_SECTION_SERVICES,
+		IDC_DASH_ADMIN_SECTION_ATTENDANCE,
+		IDC_DASH_ADMIN_SECTION_TASKS,
+		IDC_DASH_ADMIN_SECTION_ACTIVITY,
+		IDC_DASH_ADMIN_LABEL_TOTAL_STUDENTS = 16040,
+		IDC_DASH_ADMIN_LABEL_TOTAL_TEACHERS,
+		IDC_DASH_ADMIN_LABEL_ACTIVE_STUDENTS,
+		IDC_DASH_ADMIN_LABEL_ENROLLMENTS,
+		IDC_DASH_ADMIN_LABEL_DOC_PENDING,
+		IDC_DASH_ADMIN_LABEL_DOC_PROCESSING,
+		IDC_DASH_ADMIN_LABEL_DOC_READY,
+		IDC_DASH_ADMIN_LABEL_FOUND_AVAILABLE,
+		IDC_DASH_ADMIN_LABEL_CLAIMS_PENDING,
+		IDC_DASH_ADMIN_LABEL_ITEMS_CLAIMED,
+		IDC_DASH_ADMIN_LABEL_ATTEND_PRESENT,
+		IDC_DASH_ADMIN_LABEL_ATTEND_ABSENT,
+		IDC_DASH_ADMIN_LABEL_ATTEND_LATE,
 	};
 
 	class Application
@@ -964,6 +1116,8 @@ namespace dfcamclp
 		HWND pageStudentPortfolio_ = nullptr;
 		HWND pageAchievementForm_ = nullptr;
 		HWND pageActivityLogs_ = nullptr;
+		HWND pageDocumentRequests_ = nullptr;
+		HWND pageLostFound_ = nullptr;
 		HWND rcTable_            = nullptr;
 		HWND rcEmptyLabel_       = nullptr;
 		HWND rcSearchEdit_       = nullptr;
@@ -1017,6 +1171,39 @@ namespace dfcamclp
 		HWND activityDetailTime_ = nullptr;
 		HWND activityDetailText_ = nullptr;
 		std::vector<ActivityLogRecord> activityLogRows_;
+		HWND documentRequestTable_ = nullptr;
+		HWND documentRequestType_ = nullptr;
+		HWND documentRequestPurpose_ = nullptr;
+		HWND documentRequestStatus_ = nullptr;
+		HWND documentRequestRemarks_ = nullptr;
+		HWND documentRequestSearch_ = nullptr;
+		HWND documentRequestTypeFilter_ = nullptr;
+		HWND documentRequestStatusFilter_ = nullptr;
+		HWND documentRequestDetails_ = nullptr;
+		HWND documentRequestEmpty_ = nullptr;
+		std::vector<DocumentRequestRecord> documentRequestRows_;
+		HWND lostFoundTable_ = nullptr, lostFoundClaimsTable_ = nullptr;
+		HWND lostFoundSearch_ = nullptr, lostFoundCategoryFilter_ = nullptr, lostFoundTypeFilter_ = nullptr, lostFoundStatusFilter_ = nullptr;
+		HWND lostFoundName_ = nullptr, lostFoundCategory_ = nullptr, lostFoundType_ = nullptr, lostFoundLocation_ = nullptr;
+		HWND lostFoundDate_ = nullptr, lostFoundDescription_ = nullptr, lostFoundPhoto_ = nullptr;
+		HWND lostFoundClaimDescription_ = nullptr, lostFoundStatus_ = nullptr, lostFoundRemarks_ = nullptr, lostFoundClaimRemarks_ = nullptr;
+		std::vector<LostFoundRecord> lostFoundRows_;
+		std::vector<LostFoundClaimRecord> lostFoundClaimRows_;
+		struct DashboardTask
+		{
+			std::wstring type;
+			std::wstring recordId;
+			std::wstring relatedItemId;
+			std::wstring name;
+			std::wstring status;
+			std::wstring submittedAt;
+		};
+		HWND dashboardAdminTasks_ = nullptr;
+		HWND dashboardAdminActivity_ = nullptr;
+		HWND dashboardAdminTasksEmpty_ = nullptr;
+		HWND dashboardAdminActivityEmpty_ = nullptr;
+		std::vector<DashboardTask> dashboardAdminTaskRows_;
+		std::vector<ActivityLogRecord> dashboardAdminActivityRows_;
 
 		// Phase 12: Teacher & Approval Workflow pages and controls
 		HWND pageTeacherDashboard_ = nullptr;
@@ -1105,6 +1292,10 @@ namespace dfcamclp
 		void SetFormMessage(const std::wstring& message, bool error);
 		void AutoGenerateStudentId();
 		void UpdateDashboardStats();
+		void BuildAdminCommandCenter(HWND parent);
+		void RefreshAdminCommandCenter();
+		void OpenSelectedAdminTask();
+		void OpenSelectedDashboardActivity();
 
 		// Phase 4: Grade Management methods
 		void BuildAdminGradesPage(HWND parent);
@@ -1196,6 +1387,24 @@ namespace dfcamclp
 		void ShowActivityLogsPage();
 		void RefreshActivityLogs();
 		void ShowSelectedActivityLog();
+		void BuildDocumentRequestsPage(HWND parent);
+		void ShowDocumentRequestsPage();
+		void LayoutDocumentRequestsPage();
+		void RefreshDocumentRequests();
+		void LoadSelectedDocumentRequestForReview();
+		void SubmitDocumentRequest();
+		void SaveDocumentRequestReview();
+		void BuildLostFoundPage(HWND parent);
+		void ShowLostFoundPage();
+		void RefreshLostFound();
+		void LoadSelectedLostFound();
+		void SubmitLostFoundReport();
+		void SubmitLostFoundClaim();
+		void SaveLostFoundItem();
+		void ReviewLostFoundClaim(bool approve);
+		void ArchiveLostFoundItem();
+		void BrowseLostFoundPhoto();
+		void OpenLostFoundPhoto();
 		void RecordActivity(const Account& actor, const std::wstring& action,
 			const std::wstring& module, const std::wstring& details = L"");
 		void ShowAdminReportCardPage();

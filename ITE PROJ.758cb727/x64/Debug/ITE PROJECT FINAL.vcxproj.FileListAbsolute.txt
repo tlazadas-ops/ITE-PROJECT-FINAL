@@ -20,3 +20,6 @@ C:\Users\unknown\Downloads\ITE FINAL PROJ\ITE PROJECT FINAL\ITE PROJECT FINAL\x6
 C:\Users\unknown\Downloads\ITE FINAL PROJ\ITE PROJECT FINAL\ITE PROJECT FINAL\x64\DebugPreviewFix\data\teacher_accounts.txt
 C:\Users\unknown\Downloads\ITE FINAL PROJ\ITE PROJECT FINAL\ITE PROJECT FINAL\x64\DebugPreviewFix\data\teacher_assignments.txt
 C:\Users\unknown\Downloads\ITE FINAL PROJ\ITE PROJECT FINAL\ITE PROJECT FINAL\x64\DebugPreviewFix\data\teacher_requests.txt
+C:\Users\unknown\Downloads\ITE FINAL PROJ\ITE PROJECT FINAL\ITE PROJECT FINAL\x64\Debug\data\document_requests.txt
+C:\Users\unknown\Downloads\ITE FINAL PROJ\ITE PROJECT FINAL\ITE PROJECT FINAL\x64\Debug\data\lost_found_items.txt
+C:\Users\unknown\Downloads\ITE FINAL PROJ\ITE PROJECT FINAL\ITE PROJECT FINAL\x64\Debug\data\lost_found_claims.txt
