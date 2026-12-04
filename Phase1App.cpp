@@ -450,7 +450,7 @@ namespace dfcamclp
 		Button(window_, parent, IDC_NAV_TEACHER_MANAGEMENT, L"Teacher Accounts", 18, 492, 194, 32, regularFont_);
 		Button(window_, parent, IDC_NAV_APPROVAL_REQUESTS, L"Approval Requests", 18, 532, 194, 32, regularFont_);
 		Button(window_, parent, IDC_NAV_DOCUMENT_REQUESTS, L"Document Requests", 18, 566, 194, 26, regularFont_);
-		Button(window_, parent, IDC_NAV_LOST_FOUND, L"Lost & Found", 18, 596, 194, 26, regularFont_);
+		Button(window_, parent, IDC_NAV_LOST_FOUND, L"Lost && Found", 18, 596, 194, 26, regularFont_);
 		Button(window_, parent, IDC_NAV_TEACHER_DASHBOARD, L"Teacher Portal", 18, 132, 194, 32, regularFont_);
 
 		// Teacher navigation buttons

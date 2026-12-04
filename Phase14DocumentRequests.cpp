@@ -1,4 +1,4 @@
-﻿// Phase 14: Local Document Request Management UI, backed by the Phase 13 TXT data layer.
+// Phase 14: Local Document Request Management UI, backed by the Phase 13 TXT data layer.
 #include "Phase1App.h"
 
 #include <commctrl.h>
@@ -176,6 +176,7 @@ namespace dfcamclp
         LayoutDocumentRequestsPage();
         ShowWindow(documentRequestDetails_, SW_SHOW);
         RefreshDocumentRequests();
+        RedrawWindow(window_, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_UPDATENOW);
     }
 
     // The generic proportional scaler preserves old fixed rectangles, which made
@@ -193,6 +194,12 @@ namespace dfcamclp
         const int width = (std::max)(320, static_cast<int>(client.right) - left - rightMargin);
         const int bottom = (std::max)(560, static_cast<int>(client.bottom));
         const bool admin = DR_IsProcessor(currentAccount_);
+
+        for (int id : std::initializer_list<int>{ 13012, 13013, IDC_DOCREQ_TYPE, IDC_DOCREQ_PURPOSE, IDC_DOCREQ_SUBMIT, 13014 })
+            ShowWindow(GetDlgItem(window_, id), admin ? SW_HIDE : SW_SHOW);
+        for (int id : std::initializer_list<int>{ 13015, 13016, IDC_DOCREQ_STATUS, IDC_DOCREQ_REMARKS, IDC_DOCREQ_UPDATE,
+            13017, 13018, 13019, IDC_DOCREQ_SEARCH, IDC_DOCREQ_FILTER_TYPE, IDC_DOCREQ_FILTER_STATUS, IDC_DOCREQ_CLEAR_FILTERS })
+            ShowWindow(GetDlgItem(window_, id), admin ? SW_SHOW : SW_HIDE);
 
         auto place = [](HWND control, int x, int y, int w, int h)
         {
@@ -212,7 +219,7 @@ namespace dfcamclp
                 const int purposeX = left + typeWidth + gap;
                 const int purposeWidth = width - typeWidth - gap;
                 place(item(13012), left, 108, typeWidth, 20);
-                place(documentRequestType_, left, 131, typeWidth, 30);
+                place(documentRequestType_, left, 131, typeWidth, 220);
                 place(item(13013), purposeX, 108, purposeWidth, 20);
                 place(documentRequestPurpose_, purposeX, 131, purposeWidth, 56);
                 place(item(IDC_DOCREQ_SUBMIT), left, 198, 180, 34);
@@ -222,7 +229,7 @@ namespace dfcamclp
             else
             {
                 place(item(13012), left, 108, width, 20);
-                place(documentRequestType_, left, 131, width, 30);
+                place(documentRequestType_, left, 131, width, 220);
                 place(item(13013), left, 171, width, 20);
                 place(documentRequestPurpose_, left, 194, width, 56);
                 place(item(IDC_DOCREQ_SUBMIT), left, 260, 180, 34);
@@ -230,15 +237,15 @@ namespace dfcamclp
                 tableY = 340;
             }
 
-            const int reviewBlock = 118;
+            const int reviewBlock = 126;
             const int tableHeight = (std::max)(130, bottom - tableY - reviewBlock);
-            const int detailLabelY = tableY + tableHeight + 8;
+            const int detailLabelY = tableY + tableHeight + 10;
             const int detailEditY = detailLabelY + 22;
             const int detailHeight = (std::max)(52, (std::min)(90, bottom - detailEditY - 18));
             place(documentRequestTable_, left, tableY, width, tableHeight);
             place(item(13020), left, detailLabelY, width, 20);
             place(documentRequestDetails_, left, detailEditY, width, detailHeight);
-            place(documentRequestEmpty_, left + 15, tableY + 14, width - 30, 24);
+            place(documentRequestEmpty_, left + 15, tableY + 34, width - 30, 24);
             return;
         }
 
@@ -255,9 +262,9 @@ namespace dfcamclp
             place(item(13017), left, 103, searchWidth, 20);
             place(documentRequestSearch_, left, 126, searchWidth, 30);
             place(item(13018), typeX, 103, typeWidth, 20);
-            place(documentRequestTypeFilter_, typeX, 126, typeWidth, 30);
+            place(documentRequestTypeFilter_, typeX, 126, typeWidth, 220);
             place(item(13019), statusX, 103, statusWidth, 20);
-            place(documentRequestStatusFilter_, statusX, 126, statusWidth, 30);
+            place(documentRequestStatusFilter_, statusX, 126, statusWidth, 220);
             place(item(IDC_DOCREQ_CLEAR_FILTERS), left + width - 120, 126, 120, 30);
         }
         else
@@ -270,30 +277,30 @@ namespace dfcamclp
             place(documentRequestSearch_, left, 121, searchWidth, 30);
             place(item(IDC_DOCREQ_CLEAR_FILTERS), left + width - clearWidth, 121, clearWidth, 30);
             place(item(13018), left, 159, colWidth, 20);
-            place(documentRequestTypeFilter_, left, 182, colWidth, 30);
+            place(documentRequestTypeFilter_, left, 182, colWidth, 220);
             place(item(13019), left + colWidth + colGap, 159, colWidth, 20);
-            place(documentRequestStatusFilter_, left + colWidth + colGap, 182, colWidth, 30);
+            place(documentRequestStatusFilter_, left + colWidth + colGap, 182, colWidth, 220);
         }
 
         const int tableY = compact ? 225 : 172;
         const int reviewLabelY = bottom - 92;
         const int detailLabelY = reviewLabelY - 96;
         const int tableHeight = (std::max)(125, (std::min)(300, detailLabelY - tableY - 18));
-        const int detailY = tableY + tableHeight + 24;
+        const int detailY = tableY + tableHeight + 30;
         const int reviewControlY = reviewLabelY + 23;
         place(documentRequestTable_, left, tableY, width, tableHeight);
-        place(item(13020), left, tableY + tableHeight + 4, width, 20);
+        place(item(13020), left, tableY + tableHeight + 8, width, 20);
         place(documentRequestDetails_, left, detailY, width,
             (std::max)(55, (std::min)(110, reviewLabelY - detailY - 12)));
         place(item(13015), left, reviewLabelY, 240, 20);
-        place(documentRequestStatus_, left, reviewControlY, (std::min)(260, width / 3), 30);
+        place(documentRequestStatus_, left, reviewControlY, (std::min)(260, width / 3), 220);
         const int remarksX = left + (std::min)(260, width / 3) + gap;
         const int buttonWidth = 145;
         const int remarksWidth = (std::max)(120, width - (remarksX - left) - buttonWidth - gap);
         place(item(13016), remarksX, reviewLabelY, remarksWidth, 20);
         place(documentRequestRemarks_, remarksX, reviewControlY, remarksWidth, 34);
         place(item(IDC_DOCREQ_UPDATE), left + width - buttonWidth, reviewControlY, buttonWidth, 34);
-        place(documentRequestEmpty_, left + 15, tableY + 14, width - 30, 24);
+        place(documentRequestEmpty_, left + 15, tableY + 34, width - 30, 24);
     }
 
     void Application::RefreshDocumentRequests()

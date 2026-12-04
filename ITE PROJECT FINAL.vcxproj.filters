@@ -13,6 +13,10 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="Data Files">
+      <UniqueIdentifier>{914E0618-7E8E-4376-A1D3-FD98A7ACB2B5}</UniqueIdentifier>
+      <Extensions>txt</Extensions>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Phase1App.cpp"><Filter>Source Files</Filter></ClCompile>
@@ -28,8 +32,24 @@
     <ClCompile Include="Phase10Portfolio.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="Phase11ActivityLog.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="Phase12Teacher.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Phase14DocumentRequests.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Phase15LostFound.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="qrcodegen.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClInclude Include="Phase1App.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="qrcodegen.hpp"><Filter>Header Files</Filter></ClInclude>
+    <Content Include="assets\school_photo.jpg"><Filter>Resource Files</Filter></Content>
+    <Content Include="assets\school_logo.jpg"><Filter>Resource Files</Filter></Content>
+    <Content Include="data\students.txt"><Filter>Data Files</Filter></Content>
+    <Content Include="data\grades.txt"><Filter>Data Files</Filter></Content>
+    <Content Include="data\attendance.txt"><Filter>Data Files</Filter></Content>
+    <Content Include="data\digital_student_ids.txt"><Filter>Data Files</Filter></Content>
+    <Content Include="data\student_achievements.txt"><Filter>Data Files</Filter></Content>
+    <Content Include="data\activity_logs.txt"><Filter>Data Files</Filter></Content>
+    <Content Include="data\teacher_accounts.txt"><Filter>Data Files</Filter></Content>
+    <Content Include="data\teacher_assignments.txt"><Filter>Data Files</Filter></Content>
+    <Content Include="data\teacher_requests.txt"><Filter>Data Files</Filter></Content>
+    <Content Include="data\document_requests.txt"><Filter>Data Files</Filter></Content>
+    <Content Include="data\lost_found_items.txt"><Filter>Data Files</Filter></Content>
+    <Content Include="data\lost_found_claims.txt"><Filter>Data Files</Filter></Content>
   </ItemGroup>
 </Project>

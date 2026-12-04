@@ -1,4 +1,4 @@
-﻿// Phase 15: Local Lost & Found management. Uses the shared Phase 13 TXT-backed records.
+// Phase 15: Local Lost & Found management. Uses the shared Phase 13 TXT-backed records.
 #include "Phase1App.h"
 
 #include <commctrl.h>
@@ -66,24 +66,24 @@ void Application::BuildLostFoundPage(HWND parent)
     LF_Label(window_,parent,15044,L"Report type",668,91,90,18,regularFont_); lostFoundTypeFilter_=LF_Combo(window_,parent,IDC_LF_TYPE_FILTER,668,111,140,regularFont_,{L"All",L"Lost",L"Found"});
     LF_Label(window_,parent,15056,L"Status",816,91,70,18,regularFont_); lostFoundStatusFilter_=LF_Combo(window_,parent,IDC_LF_STATUS_FILTER,816,111,180,regularFont_,{L"All",L"Reported",L"Under Review",L"Available",L"Claim Pending",L"Claimed",L"Resolved",L"Archived"});
     const wchar_t* heads[]={L"Item",L"Type",L"Category",L"Location",L"Date",L"Status",L"Student ID",L"Reported by"}; const int widths[]={120,60,130,120,90,110,110,160};
-    lostFoundTable_=LF_Table(window_,parent,IDC_LF_TABLE,252,146,920,226,regularFont_,heads,widths,8);
-    LF_Label(window_,parent,15045,L"Item details / report form",252,378,350,20,mediumFont_);
-    LF_Label(window_,parent,15046,L"Item name",252,402,120,18,regularFont_); lostFoundName_=LF_Edit(window_,parent,IDC_LF_NAME,252,421,210,27,regularFont_);
-    LF_Label(window_,parent,15047,L"Category",472,402,100,18,regularFont_); lostFoundCategory_=LF_Combo(window_,parent,IDC_LF_CATEGORY,472,421,180,regularFont_,{L"Electronics",L"School Supplies",L"Personal Belongings",L"Clothing",L"Accessories",L"Other"});
-    LF_Label(window_,parent,15048,L"Report type",662,402,100,18,regularFont_); lostFoundType_=LF_Combo(window_,parent,IDC_LF_TYPE,662,421,130,regularFont_,{L"Lost",L"Found"});
-    LF_Label(window_,parent,15049,L"Location",802,402,120,18,regularFont_); lostFoundLocation_=LF_Edit(window_,parent,IDC_LF_LOCATION,802,421,180,27,regularFont_);
-    LF_Label(window_,parent,15050,L"Incident date (YYYY-MM-DD)",992,402,180,18,regularFont_); lostFoundDate_=LF_Edit(window_,parent,IDC_LF_DATE,992,421,180,27,regularFont_);
-    LF_Label(window_,parent,15051,L"Description / identifying details",252,455,280,18,regularFont_); lostFoundDescription_=LF_Edit(window_,parent,IDC_LF_DESCRIPTION,252,475,420,63,regularFont_,true);
-    LF_Label(window_,parent,15052,L"Photo",686,455,80,18,regularFont_); lostFoundPhoto_=LF_Edit(window_,parent,IDC_LF_PHOTO,686,475,295,28,regularFont_,false,true); LF_Button(window_,parent,IDC_LF_BROWSE,L"Browse…",990,474,90,29,regularFont_); LF_Button(window_,parent,IDC_LF_OPEN_PHOTO,L"Open photo",1086,474,86,29,regularFont_);
-    LF_Button(window_,parent,IDC_LF_SUBMIT,L"Submit report",252,544,150,30,mediumFont_);
-    LF_Label(window_,parent,15053,L"Status",412,544,70,18,regularFont_); lostFoundStatus_=LF_Combo(window_,parent,IDC_LF_STATUS,412,562,180,regularFont_,{L"Reported",L"Under Review",L"Available",L"Claim Pending",L"Claimed",L"Resolved",L"Archived"});
-    LF_Button(window_,parent,IDC_LF_SAVE,L"Save item changes",620,562,175,32,mediumFont_); LF_Button(window_,parent,IDC_LF_ARCHIVE,L"Archive resolved",805,562,160,32,regularFont_);
-    LF_Label(window_,parent,15055,L"Claims",252,589,100,18,regularFont_);
-    LF_Label(window_,parent,15057,L"Claim details / review remarks",252,658,270,16,regularFont_);
+    lostFoundTable_=LF_Table(window_,parent,IDC_LF_TABLE,252,146,920,206,regularFont_,heads,widths,8);
+    LF_Label(window_,parent,15045,L"Item details / report form",252,360,350,20,mediumFont_);
+    LF_Label(window_,parent,15046,L"Item name",252,383,120,18,regularFont_); lostFoundName_=LF_Edit(window_,parent,IDC_LF_NAME,252,402,210,27,regularFont_);
+    LF_Label(window_,parent,15047,L"Category",472,383,100,18,regularFont_); lostFoundCategory_=LF_Combo(window_,parent,IDC_LF_CATEGORY,472,402,180,regularFont_,{L"Electronics",L"School Supplies",L"Personal Belongings",L"Clothing",L"Accessories",L"Other"});
+    LF_Label(window_,parent,15048,L"Report type",662,383,100,18,regularFont_); lostFoundType_=LF_Combo(window_,parent,IDC_LF_TYPE,662,402,130,regularFont_,{L"Lost",L"Found"});
+    LF_Label(window_,parent,15049,L"Location",802,383,120,18,regularFont_); lostFoundLocation_=LF_Edit(window_,parent,IDC_LF_LOCATION,802,402,180,27,regularFont_);
+    LF_Label(window_,parent,15050,L"Incident date (YYYY-MM-DD)",992,383,180,18,regularFont_); lostFoundDate_=LF_Edit(window_,parent,IDC_LF_DATE,992,402,180,27,regularFont_);
+    LF_Label(window_,parent,15051,L"Description / identifying details",252,435,280,18,regularFont_); lostFoundDescription_=LF_Edit(window_,parent,IDC_LF_DESCRIPTION,252,455,420,58,regularFont_,true);
+    LF_Label(window_,parent,15052,L"Photo",686,435,80,18,regularFont_); lostFoundPhoto_=LF_Edit(window_,parent,IDC_LF_PHOTO,686,455,295,28,regularFont_,false,true); LF_Button(window_,parent,IDC_LF_BROWSE,L"Browse…",990,454,90,29,regularFont_); LF_Button(window_,parent,IDC_LF_OPEN_PHOTO,L"Open photo",1086,454,86,29,regularFont_);
+    LF_Button(window_,parent,IDC_LF_SUBMIT,L"Submit report",252,524,150,30,mediumFont_);
+    LF_Label(window_,parent,15053,L"Status",252,520,70,18,regularFont_); lostFoundStatus_=LF_Combo(window_,parent,IDC_LF_STATUS,252,539,180,regularFont_,{L"Reported",L"Under Review",L"Available",L"Claim Pending",L"Claimed",L"Resolved",L"Archived"});
+    LF_Button(window_,parent,IDC_LF_SAVE,L"Save item changes",446,539,175,30,mediumFont_); LF_Button(window_,parent,IDC_LF_ARCHIVE,L"Archive resolved",631,539,160,30,regularFont_);
+    LF_Label(window_,parent,15055,L"Claims",252,576,220,18,regularFont_);
+    LF_Label(window_,parent,15057,L"Claim details / review remarks",252,662,320,16,regularFont_);
     const wchar_t* ch[]={L"Claim ID",L"Item ID",L"Claimant",L"Status",L"Submitted",L"Claim details"}; const int cw[]={105,100,125,95,150,345};
-    lostFoundClaimsTable_=LF_Table(window_,parent,IDC_LF_CLAIMS,252,612,920,45,regularFont_,ch,cw,6);
-    lostFoundClaimDescription_=LF_Edit(window_,parent,IDC_LF_CLAIM_DESC,252,676,620,28,regularFont_); LF_Button(window_,parent,IDC_LF_CLAIM,L"Submit claim",882,676,140,28,mediumFont_);
-    lostFoundClaimRemarks_=LF_Edit(window_,parent,IDC_LF_CLAIM_REMARKS,252,676,650,28,regularFont_); LF_Button(window_,parent,IDC_LF_APPROVE,L"Approve",920,676,110,28,regularFont_); LF_Button(window_,parent,IDC_LF_REJECT,L"Reject",1040,676,110,28,regularFont_);
+    lostFoundClaimsTable_=LF_Table(window_,parent,IDC_LF_CLAIMS,252,596,920,62,regularFont_,ch,cw,6);
+    lostFoundClaimDescription_=LF_Edit(window_,parent,IDC_LF_CLAIM_DESC,252,680,620,28,regularFont_); LF_Button(window_,parent,IDC_LF_CLAIM,L"Submit claim",882,680,140,28,mediumFont_);
+    lostFoundClaimRemarks_=LF_Edit(window_,parent,IDC_LF_CLAIM_REMARKS,252,680,650,28,regularFont_); LF_Button(window_,parent,IDC_LF_APPROVE,L"Approve",920,680,110,28,regularFont_); LF_Button(window_,parent,IDC_LF_REJECT,L"Reject",1040,680,110,28,regularFont_);
 }
 
 void Application::ShowLostFoundPage()
@@ -95,7 +95,7 @@ void Application::ShowLostFoundPage()
     for(int id:std::initializer_list<int>{IDC_LF_BROWSE,IDC_LF_SUBMIT,IDC_LF_CLAIM})ShowWindow(GetDlgItem(window_,id),admin?SW_HIDE:SW_SHOW);
     for(int id:std::initializer_list<int>{15053,IDC_LF_STATUS,IDC_LF_SAVE,IDC_LF_ARCHIVE,IDC_LF_CLAIM_REMARKS,IDC_LF_APPROVE,IDC_LF_REJECT})ShowWindow(GetDlgItem(window_,id),admin?SW_SHOW:SW_HIDE);
     SetWindowTextW(GetDlgItem(window_,15041),admin?L"Review campus reports and claims. Select a record to inspect details and photos.":L"Browse reports. Submit lost or found items and track your reports and claims.");
-    ShowWindow(lostFoundClaimDescription_,SW_SHOW); ShowWindow(GetDlgItem(window_,IDC_LF_CLAIM),admin?SW_HIDE:SW_SHOW);
+    ShowWindow(lostFoundClaimDescription_,admin?SW_HIDE:SW_SHOW); ShowWindow(GetDlgItem(window_,IDC_LF_CLAIM),admin?SW_HIDE:SW_SHOW);
     EnableWindow(lostFoundType_,!admin); EnableWindow(lostFoundClaimDescription_,!admin); ShowWindow(lostFoundClaimRemarks_,admin?SW_SHOW:SW_HIDE); SetWindowTextW(GetDlgItem(window_,15055),admin?L"Claims for selected reports":L"Your submitted claims");
     SetWindowTextW(GetDlgItem(window_,15057),admin?L"Review remarks (required when rejecting)":L"Claim details identifying the found item");
     RefreshLostFound();

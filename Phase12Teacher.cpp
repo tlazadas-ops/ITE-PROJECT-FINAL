@@ -478,6 +478,17 @@ namespace dfcamclp
 	void Application::ShowTeacherDashboardPage()
 	{
 		if (!hasCurrentAccount_ || currentAccount_.role != Role::Teacher) return;
+		if (!db_.FindTeacherById(currentAccount_.accountId))
+		{
+			TeacherProfileRecord prof;
+			prof.teacherId = currentAccount_.accountId;
+			prof.fullName = L"Prof. " + currentAccount_.username;
+			prof.email = currentAccount_.username + L"@dfcamclp.edu.ph";
+			prof.department = L"General";
+			prof.status = currentAccount_.active ? L"Active" : L"Inactive";
+			std::wstring err;
+			db_.AddOrUpdateTeacher(prof, err);
+		}
 		ShowPage(pageTeacherDashboard_);
 		RefreshTeacherDashboard();
 	}
@@ -1113,6 +1124,22 @@ namespace dfcamclp
 	{
 		if (!teacherListTable_ || !hasCurrentAccount_ || currentAccount_.role != Role::Admin) return;
 		ListView_DeleteAllItems(teacherListTable_);
+
+		// Ensure every Teacher account in AccountStore has a profile record in teacher_accounts.txt
+		for (const auto& acc : store_.Accounts())
+		{
+			if (acc.role == Role::Teacher && !db_.FindTeacherById(acc.accountId))
+			{
+				TeacherProfileRecord prof;
+				prof.teacherId = acc.accountId;
+				prof.fullName = L"Prof. " + acc.username;
+				prof.email = acc.username + L"@dfcamclp.edu.ph";
+				prof.department = L"General";
+				prof.status = acc.active ? L"Active" : L"Inactive";
+				std::wstring err;
+				db_.AddOrUpdateTeacher(prof, err);
+			}
+		}
 
 		auto teachers = db_.LoadAllTeachers();
 		for (size_t i = 0; i < teachers.size(); ++i)

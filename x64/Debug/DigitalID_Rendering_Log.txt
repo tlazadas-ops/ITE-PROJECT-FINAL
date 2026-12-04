@@ -278,3 +278,108 @@
 [11984] ID_PictureProc WM_PAINT: HWND=0000000000031234 subclass=39425 bitmap=0000000079050C48 GetObjectW=32 error=0 dimensions=458x293; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=0
 [11984] ID_PictureProc WM_PAINT complete: HWND=0000000000031234 DefSubclassProc result=0
 [11984] ID_SetPictureBitmap: RedrawWindow=1 error=183
+[18696] ID_SetPage: HWND=00000000000410AA controlId=8014 page=00000000000C0F0E SetPropW=1 error=0
+[18696] ID_Picture: id=8006 CreateWindowExW HWND=000000000004109A IsWindow=1 GetLastError=0 SetWindowSubclass=1 error=0
+[18696] ID_SetPage: HWND=000000000004109A controlId=8006 page=00000000000C0F0E SetPropW=1 error=0
+[18696] ID_Picture: id=8014 CreateWindowExW HWND=00000000000B07DC IsWindow=1 GetLastError=0 SetWindowSubclass=1 error=0
+[18696] ID_SetPage: HWND=00000000000B07DC controlId=8014 page=0000000000110A3C SetPropW=1 error=0
+[8064] ID_SetPage: HWND=00000000000511FA controlId=8014 page=00000000000D0E7C SetPropW=1 error=0
+[8064] ID_Picture: id=8006 CreateWindowExW HWND=000000000005120A IsWindow=1 GetLastError=0 SetWindowSubclass=1 error=0
+[8064] ID_SetPage: HWND=000000000005120A controlId=8006 page=00000000000D0E7C SetPropW=1 error=0
+[8064] ID_Picture: id=8014 CreateWindowExW HWND=0000000000051228 IsWindow=1 GetLastError=0 SetWindowSubclass=1 error=0
+[8064] ID_SetPage: HWND=0000000000051228 controlId=8014 page=0000000000090ED8 SetPropW=1 error=0
+[8064] ID_PictureProc WM_PAINT: HWND=000000000005120A subclass=39425 bitmap=0000000000000000 GetObjectW=0 error=0 dimensions=0x0; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=2
+[8064] ID_PictureProc WM_PAINT complete: HWND=000000000005120A DefSubclassProc result=0
+[8064] ID_SetPictureBitmap target details: HWND=000000000005120A controlId=8006 class=Static style=0x5000020E client=458x293
+[8064] ID_PictureProc WM_PAINT: HWND=000000000005120A subclass=39425 bitmap=0000000000000000 GetObjectW=0 error=0 dimensions=0x0; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=2
+[8064] ID_PictureProc WM_PAINT complete: HWND=000000000005120A DefSubclassProc result=0
+[8064] ID_SetPictureBitmap: HWND=000000000005120A IsWindow=1 bitmap=0000000000000000 SetProp/RemoveProp=0 propValue=0000000000000000 propError=2 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=183
+[8064] ID_PictureProc WM_PAINT: HWND=000000000005120A subclass=39425 bitmap=0000000000000000 GetObjectW=0 error=0 dimensions=0x0; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=2
+[8064] ID_PictureProc WM_PAINT complete: HWND=000000000005120A DefSubclassProc result=0
+[8064] ID_SetPictureBitmap: RedrawWindow=1 error=183
+[8064] ID_CreatePreviewBitmap begin: studentId=25050322 dimensions=458x293
+[8064] ID_RenderCard: Bitmap creation success=1 width=458 height=293 GetLastStatus=0
+[8064] ID_RenderCard: Graphics construction GetLastStatus=0
+[8064] ID_RenderCard final status: Graphics=0 Bitmap=0 dimensions=458x293
+[8064] ID_BitmapToDIBSection source: valid=1 GetLastStatus=0 dimensions=458x293
+[8064] ID_BitmapToDIBSection: CreateDIBSection/CreateCompatibleDC/SelectObject/Graphics(memDC)/DrawImage are N/A; this implementation calls GDI+ Bitmap::GetHBITMAP directly.
+[8064] ID_BitmapToDIBSection: GetHBITMAP status=0 HBITMAP=0000000013050B10 GetLastError=0; GetObjectW=32 error=0 dimensions=458x293
+[8064] ID_BitmapToDIBSection final HBITMAP validity=1
+[8064] ID_CreatePreviewBitmap complete: HBITMAP=0000000013050B10 success=1
+[8064] ID_SetPictureBitmap target details: HWND=000000000005120A controlId=8006 class=Static style=0x5000020E client=458x293
+[8064] ID_PictureProc WM_PAINT: HWND=000000000005120A subclass=39425 bitmap=0000000000000000 GetObjectW=0 error=0 dimensions=0x0; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=2
+[8064] ID_PictureProc WM_PAINT complete: HWND=000000000005120A DefSubclassProc result=0
+[8064] ID_SetPictureBitmap: HWND=000000000005120A IsWindow=1 bitmap=0000000000000000 SetProp/RemoveProp=0 propValue=0000000000000000 propError=2 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=183
+[8064] ID_PictureProc WM_PAINT: HWND=000000000005120A subclass=39425 bitmap=0000000000000000 GetObjectW=0 error=0 dimensions=0x0; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=2
+[8064] ID_PictureProc WM_PAINT complete: HWND=000000000005120A DefSubclassProc result=0
+[8064] ID_SetPictureBitmap: RedrawWindow=1 error=183
+[8064] ID_SetPictureBitmap target details: HWND=000000000005120A controlId=8006 class=Static style=0x5000020E client=458x293
+[8064] ID_PictureProc WM_PAINT: HWND=000000000005120A subclass=39425 bitmap=0000000013050B10 GetObjectW=32 error=0 dimensions=458x293; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=0
+[8064] ID_PictureProc WM_PAINT complete: HWND=000000000005120A DefSubclassProc result=0
+[8064] ID_SetPictureBitmap: HWND=000000000005120A IsWindow=1 bitmap=0000000013050B10 SetProp/RemoveProp=1 propValue=0000000013050B10 propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=FFFFFFFFC5050ADF sendError=183
+[8064] ID_PictureProc WM_PAINT: HWND=000000000005120A subclass=39425 bitmap=0000000013050B10 GetObjectW=32 error=0 dimensions=458x293; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=0
+[8064] ID_PictureProc WM_PAINT complete: HWND=000000000005120A DefSubclassProc result=0
+[8064] ID_SetPictureBitmap: RedrawWindow=1 error=183
+[8064] ID_CreatePreviewBitmap begin: studentId=25050322 dimensions=458x293
+[8064] ID_RenderCard: Bitmap creation success=1 width=458 height=293 GetLastStatus=0
+[8064] ID_RenderCard: Graphics construction GetLastStatus=0
+[8064] ID_RenderCard final status: Graphics=0 Bitmap=0 dimensions=458x293
+[8064] ID_BitmapToDIBSection source: valid=1 GetLastStatus=0 dimensions=458x293
+[8064] ID_BitmapToDIBSection: CreateDIBSection/CreateCompatibleDC/SelectObject/Graphics(memDC)/DrawImage are N/A; this implementation calls GDI+ Bitmap::GetHBITMAP directly.
+[8064] ID_BitmapToDIBSection: GetHBITMAP status=0 HBITMAP=0000000064050B00 GetLastError=0; GetObjectW=32 error=0 dimensions=458x293
+[8064] ID_BitmapToDIBSection final HBITMAP validity=1
+[8064] ID_CreatePreviewBitmap complete: HBITMAP=0000000064050B00 success=1
+[8064] ID_SetPictureBitmap target details: HWND=000000000005120A controlId=8006 class=Static style=0x5000020E client=458x293
+[8064] ID_PictureProc WM_PAINT: HWND=000000000005120A subclass=39425 bitmap=0000000000000000 GetObjectW=0 error=0 dimensions=0x0; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=2
+[8064] ID_PictureProc WM_PAINT complete: HWND=000000000005120A DefSubclassProc result=0
+[8064] ID_SetPictureBitmap: HWND=000000000005120A IsWindow=1 bitmap=0000000000000000 SetProp/RemoveProp=1 propValue=0000000000000000 propError=0 STM_SETIMAGE previous=FFFFFFFFC5050ADF STM_GETIMAGE=0000000000000000 sendError=183
+[8064] ID_PictureProc WM_PAINT: HWND=000000000005120A subclass=39425 bitmap=0000000000000000 GetObjectW=0 error=0 dimensions=0x0; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=2
+[8064] ID_PictureProc WM_PAINT complete: HWND=000000000005120A DefSubclassProc result=0
+[8064] ID_SetPictureBitmap: RedrawWindow=1 error=183
+[8064] ID_SetPictureBitmap target details: HWND=000000000005120A controlId=8006 class=Static style=0x5000020E client=458x293
+[8064] ID_PictureProc WM_PAINT: HWND=000000000005120A subclass=39425 bitmap=0000000064050B00 GetObjectW=32 error=0 dimensions=458x293; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=0
+[8064] ID_PictureProc WM_PAINT complete: HWND=000000000005120A DefSubclassProc result=0
+[8064] ID_SetPictureBitmap: HWND=000000000005120A IsWindow=1 bitmap=0000000064050B00 SetProp/RemoveProp=1 propValue=0000000064050B00 propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=FFFFFFFFC9050D39 sendError=183
+[8064] ID_PictureProc WM_PAINT: HWND=000000000005120A subclass=39425 bitmap=0000000064050B00 GetObjectW=32 error=0 dimensions=458x293; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=0
+[8064] ID_PictureProc WM_PAINT complete: HWND=000000000005120A DefSubclassProc result=0
+[8064] ID_SetPictureBitmap: RedrawWindow=1 error=183
+[18504] ID_SetPage: HWND=00000000000610A8 controlId=8014 page=00000000000F0C94 SetPropW=1 error=0
+[18504] ID_Picture: id=8006 CreateWindowExW HWND=00000000000D0F52 IsWindow=1 GetLastError=0 SetWindowSubclass=1 error=0
+[18504] ID_SetPage: HWND=00000000000D0F52 controlId=8006 page=00000000000F0C94 SetPropW=1 error=0
+[18504] ID_Picture: id=8014 CreateWindowExW HWND=0000000000090F62 IsWindow=1 GetLastError=0 SetWindowSubclass=1 error=0
+[18504] ID_SetPage: HWND=0000000000090F62 controlId=8014 page=0000000000110DE0 SetPropW=1 error=0
+[19444] ID_SetPage: HWND=0000000000071218 controlId=8014 page=0000000000110ED0 SetPropW=1 error=0
+[19444] ID_Picture: id=8006 CreateWindowExW HWND=000000000007122E IsWindow=1 GetLastError=0 SetWindowSubclass=1 error=0
+[19444] ID_SetPage: HWND=000000000007122E controlId=8006 page=0000000000110ED0 SetPropW=1 error=0
+[19444] ID_Picture: id=8014 CreateWindowExW HWND=000000000007124E IsWindow=1 GetLastError=0 SetWindowSubclass=1 error=0
+[19444] ID_SetPage: HWND=000000000007124E controlId=8014 page=0000000000120F14 SetPropW=1 error=0
+[12756] ID_SetPage: HWND=0000000000010B8A controlId=8014 page=000000000001077A SetPropW=1 error=0
+[12756] ID_Picture: id=8006 CreateWindowExW HWND=0000000000010B9A IsWindow=1 GetLastError=0 SetWindowSubclass=1 error=0
+[12756] ID_SetPage: HWND=0000000000010B9A controlId=8006 page=000000000001077A SetPropW=1 error=0
+[12756] ID_Picture: id=8014 CreateWindowExW HWND=0000000000010BB0 IsWindow=1 GetLastError=0 SetWindowSubclass=1 error=0
+[12756] ID_SetPage: HWND=0000000000010BB0 controlId=8014 page=000000000001077C SetPropW=1 error=0
+[12756] ID_PictureProc WM_PAINT: HWND=0000000000010BB0 subclass=39426 bitmap=0000000000000000 GetObjectW=0 error=0 dimensions=0x0; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=2
+[12756] ID_PictureProc WM_PAINT complete: HWND=0000000000010BB0 DefSubclassProc result=0
+[12756] ID_CreatePreviewBitmap begin: studentId=25050322 dimensions=783x496
+[12756] ID_RenderCard: Bitmap creation success=1 width=783 height=496 GetLastStatus=0
+[12756] ID_RenderCard: Graphics construction GetLastStatus=0
+[12756] ID_RenderCard final status: Graphics=0 Bitmap=0 dimensions=783x496
+[12756] ID_BitmapToDIBSection source: valid=1 GetLastStatus=0 dimensions=783x496
+[12756] ID_BitmapToDIBSection: CreateDIBSection/CreateCompatibleDC/SelectObject/Graphics(memDC)/DrawImage are N/A; this implementation calls GDI+ Bitmap::GetHBITMAP directly.
+[12756] ID_BitmapToDIBSection: GetHBITMAP status=0 HBITMAP=FFFFFFFFF6050C35 GetLastError=0; GetObjectW=32 error=0 dimensions=783x496
+[12756] ID_BitmapToDIBSection final HBITMAP validity=1
+[12756] ID_CreatePreviewBitmap complete: HBITMAP=FFFFFFFFF6050C35 success=1
+[12756] ID_SetPictureBitmap target details: HWND=0000000000010BB0 controlId=8014 class=Static style=0x5000020E client=783x496
+[12756] ID_PictureProc WM_PAINT: HWND=0000000000010BB0 subclass=39426 bitmap=0000000000000000 GetObjectW=0 error=0 dimensions=0x0; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=2
+[12756] ID_PictureProc WM_PAINT complete: HWND=0000000000010BB0 DefSubclassProc result=0
+[12756] ID_SetPictureBitmap: HWND=0000000000010BB0 IsWindow=1 bitmap=0000000000000000 SetProp/RemoveProp=0 propValue=0000000000000000 propError=2 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000000000000 sendError=183
+[12756] ID_PictureProc WM_PAINT: HWND=0000000000010BB0 subclass=39426 bitmap=0000000000000000 GetObjectW=0 error=0 dimensions=0x0; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=2
+[12756] ID_PictureProc WM_PAINT complete: HWND=0000000000010BB0 DefSubclassProc result=0
+[12756] ID_SetPictureBitmap: RedrawWindow=1 error=183
+[12756] ID_SetPictureBitmap target details: HWND=0000000000010BB0 controlId=8014 class=Static style=0x5000020E client=783x496
+[12756] ID_PictureProc WM_PAINT: HWND=0000000000010BB0 subclass=39426 bitmap=FFFFFFFFF6050C35 GetObjectW=32 error=0 dimensions=783x496; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=0
+[12756] ID_PictureProc WM_PAINT complete: HWND=0000000000010BB0 DefSubclassProc result=0
+[12756] ID_SetPictureBitmap: HWND=0000000000010BB0 IsWindow=1 bitmap=FFFFFFFFF6050C35 SetProp/RemoveProp=1 propValue=FFFFFFFFF6050C35 propError=0 STM_SETIMAGE previous=0000000000000000 STM_GETIMAGE=0000000051050C18 sendError=183
+[12756] ID_PictureProc WM_PAINT: HWND=0000000000010BB0 subclass=39426 bitmap=FFFFFFFFF6050C35 GetObjectW=32 error=0 dimensions=783x496; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=0
+[12756] ID_PictureProc WM_PAINT complete: HWND=0000000000010BB0 DefSubclassProc result=0
+[12756] ID_SetPictureBitmap: RedrawWindow=1 error=183
