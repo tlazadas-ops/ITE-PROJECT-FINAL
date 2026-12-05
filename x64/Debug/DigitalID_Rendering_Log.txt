@@ -383,3 +383,8 @@
 [12756] ID_PictureProc WM_PAINT: HWND=0000000000010BB0 subclass=39426 bitmap=FFFFFFFFF6050C35 GetObjectW=32 error=0 dimensions=783x496; SelectObject=N/A, StretchBlt=N/A (native STATIC paints via DefSubclassProc); propError=0
 [12756] ID_PictureProc WM_PAINT complete: HWND=0000000000010BB0 DefSubclassProc result=0
 [12756] ID_SetPictureBitmap: RedrawWindow=1 error=183
+[14844] ID_SetPage: HWND=0000000000020948 controlId=8014 page=0000000000060D5E SetPropW=1 error=0
+[14844] ID_Picture: id=8006 CreateWindowExW HWND=000000000002093A IsWindow=1 GetLastError=0 SetWindowSubclass=1 error=0
+[14844] ID_SetPage: HWND=000000000002093A controlId=8006 page=0000000000060D5E SetPropW=1 error=0
+[14844] ID_Picture: id=8014 CreateWindowExW HWND=0000000000020922 IsWindow=1 GetLastError=0 SetWindowSubclass=1 error=0
+[14844] ID_SetPage: HWND=0000000000020922 controlId=8014 page=0000000000050D68 SetPropW=1 error=0
